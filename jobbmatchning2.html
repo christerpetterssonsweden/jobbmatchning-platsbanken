@@ -1,0 +1,2250 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jobbmatchning 2.12</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b57d0'/><path d='M24 14h16a4 4 0 0 1 4 4v5h-5v-4H25v4h-5v-5a4 4 0 0 1 4-4z' fill='%23fff'/><rect x='9' y='23' width='46' height='30' rx='6' fill='%23fff'/><path d='M22 38l7 7 13-14' fill='none' stroke='%230b57d0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  :root {
+    --bg: #f5f5f7; --card: #ffffff; --text: #1d1d1f; --muted: #6e6e73;
+    --line: #e5e5ea; --accent: #0b57d0; --accent-soft: #e8f0fe;
+    --new: #137333; --new-soft: #e6f4ea; --chg: #b06000; --chg-soft: #fef3e0;
+    --bad: #b3261e; --bad-soft: #fce8e6; --star: #e8a400;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1e; --card: #2c2c2e; --text: #f5f5f7; --muted: #a1a1a6;
+      --line: #3a3a3c; --accent: #8ab4f8; --accent-soft: #263654;
+      --new: #81c995; --new-soft: #1e3a2a; --chg: #fdd663; --chg-soft: #4a3b12;
+      --bad: #f2b8b5; --bad-soft: #5c2b29; --star: #fdd663;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs { display: inline-flex; background: var(--line); border-radius: 10px; padding: 3px; flex-wrap: wrap; }
+  .tab { border: 0; background: transparent; color: var(--text); padding: 7px 14px; border-radius: 8px;
+    font: inherit; cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.15); font-weight: 600; }
+  .tabs.small .tab { padding: 4px 12px; font-size: 13px; }
+  .spacer { flex: 1; }
+  button.primary { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 9px 18px;
+    font: inherit; font-weight: 600; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #111; } }
+  button.primary:disabled { opacity: .5; cursor: default; }
+  button.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); border-radius: 10px;
+    padding: 8px 14px; font: inherit; cursor: pointer; }
+  button.ghost:hover { background: var(--card); }
+  button.on { border-color: var(--star); color: var(--star); font-weight: 600; }
+  .status { color: var(--muted); font-size: 13px; margin: 4px 0 10px; min-height: 20px; }
+  .error { color: var(--bad); white-space: pre-wrap; font-size: 13px; margin: 0 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+  .card.seen { opacity: .65; }
+  .row { display: flex; gap: 10px; align-items: flex-start; }
+  .grow { flex: 1; min-width: 0; }
+  .title { font-weight: 600; font-size: 16px; margin: 0; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .meta a.orgnr { color: var(--accent); text-decoration: none; }
+  .meta a.orgnr:hover { text-decoration: underline; }
+  .score { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px;
+    font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .tag { border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 600; margin-left: 6px; }
+  .tag.ny { background: var(--new-soft); color: var(--new); }
+  .tag.ändrad { background: var(--chg-soft); color: var(--chg); }
+  .tag.läst { background: var(--line); color: var(--muted); }
+  .chips { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
+  .chip.neg { color: var(--bad); }
+  .chip.lic-req { background: var(--bad); color: #fff; border-color: transparent; font-weight: 700; }
+  @media (prefers-color-scheme: dark) { .chip.lic-req { color: #111; } }
+  .chip.lic-soft { border-style: dashed; }
+  .chip.warn { background: var(--chg-soft); color: var(--chg); border-color: transparent; font-weight: 600; }
+  .chip.ok { background: var(--new-soft); color: var(--new); border-color: transparent; font-weight: 600; }
+  .chip.unk { border-style: dashed; color: var(--muted); }
+  .chip.old { background: var(--bad-soft); color: var(--bad); border-color: transparent; font-weight: 600; }
+  .reqs { margin-top: 8px; }
+  .req-line { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; margin-top: 4px; }
+  .req-label { font-size: 12px; font-weight: 600; color: var(--muted); min-width: 84px; }
+  .chip.req { max-width: 100%; overflow-wrap: anywhere; }
+  .reqs .extra { display: none; }
+  .reqs.all .extra { display: inline; }
+  .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 12px; font-weight: 600; padding: 4px 0 0; cursor: pointer; }
+  .actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  a.open, a.apply-ext { background: var(--accent); color: #fff; text-decoration: none; border-radius: 8px; padding: 5px 12px; font-weight: 600; font-size: 13px; }
+  @media (prefers-color-scheme: dark) { a.open, a.apply-ext { color: #111; } }
+  .small { font-size: 13px; padding: 4px 10px; border-radius: 8px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  .foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 16px; color: var(--muted); font-size: 13px; }
+  .foot label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .applied-date { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  input[type=date] { font: inherit; font-size: 13px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 3px 6px; }
+  details.lic { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; margin-bottom: 10px; }
+  details.lic summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  details.lic ul { list-style: none; margin: 10px 0 2px; padding: 0; }
+  details.lic li { padding: 8px 0; border-top: 1px solid var(--line); }
+  details.lic .why { color: var(--muted); font-size: 12px; font-style: italic; margin-top: 2px; overflow-wrap: anywhere; }
+  details.lic a { color: var(--accent); text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
+  #settings { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 12px 0 18px; }
+  #settings.open { display: block; }
+  #importer { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 12px 0 18px; }
+  #importer.open { display: block; }
+  #aipanel { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 12px 0 18px; }
+  #aipanel.open { display: block; }
+  #aipanel .warn { background: var(--chg-soft); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+  #aipanel .warn ol { margin: 6px 0; padding-left: 20px; }
+  #aipanel .modes label { display: block; margin: 6px 0; cursor: pointer; }
+  #aipanel .modes .d { color: var(--muted); font-size: 13px; margin-left: 24px; }
+  #aipanel textarea { min-height: 120px; }
+  #importer textarea { min-height: 180px; }
+  .imp-track { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .imp-track h4 { margin: 0 0 6px; font-size: 14px; }
+  .imp-track ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+  .imp-track li.add { color: var(--new); } .imp-track li.del { color: var(--bad); } .imp-track li.chg { color: var(--chg); }
+  .imp-track .kept { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .imp-errors { color: var(--bad); font-size: 13px; } .imp-warn { color: var(--chg); font-size: 13px; }
+  #settings h2 { font-size: 16px; margin: 0 0 4px; }
+  #settings .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .field label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+  .field .d { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  textarea, input[type=number] { width: 100%; font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  textarea { min-height: 96px; resize: vertical; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  #settings h3 { font-size: 14px; margin: 18px 0 6px; }
+  .row-inputs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row-inputs input[type=text], .row-inputs select, .field select, .field input[type=text] { font: inherit; font-size: 13px; background: var(--bg);
+    color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  .field input[type=text], .field select { width: 100%; }
+  .places { display: grid; gap: 6px; }
+  .place-group { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .place-group summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+  .place-group .sum { color: var(--muted); font-weight: 400; }
+  .place { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 6px; padding: 2px 4px 2px 8px; margin: 4px 4px 0 0; }
+  .place.bad { border-color: var(--bad); color: var(--bad); }
+  .place button { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 4px; }
+  .goal { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; margin-bottom: 10px; font-size: 14px; }
+  .goal .ok { color: var(--new); font-weight: 600; } .goal .no { color: var(--chg); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Jobbmatchning <span id="app-version">2.12</span></h1>
+  <p class="sub">Hämtar annonser från Platsbanken och rangordnar dem mot dina sökord.</p>
+
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <span id="track-tabs" style="display:contents"></span>
+      <button class="tab" role="tab" id="tab-fav" aria-selected="false">Intressanta</button>
+      <button class="tab" role="tab" id="tab-applied" aria-selected="false">Sökta jobb</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="ghost" id="btn-ai">Skapa spår med AI</button>
+    <button class="ghost" id="btn-settings">Inställningar</button>
+    <button class="primary" id="btn-search">Sök nu</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="error" id="error"></div>
+
+  <div id="settings"></div>
+  <div id="importer"></div>
+  <div id="aipanel"></div>
+
+  <div class="bar" id="subbar" style="margin-top:4px">
+    <div class="tabs small" role="tablist">
+      <button class="tab" role="tab" id="sub-new" aria-selected="true">Nya och ändrade</button>
+      <button class="tab" role="tab" id="sub-seen" aria-selected="false">Sedda</button>
+      <button class="tab" role="tab" id="sub-old" aria-selected="false">Gamla</button>
+    </div>
+  </div>
+
+  <div id="results"></div>
+
+  <div class="foot" id="foot"></div>
+  <input type="file" id="file-in" accept="application/json" hidden>
+</div>
+
+<!-- ===== Kärnlogik (testas separat) ===== -->
+<script id="core">
+(function (root) {
+  'use strict';
+  const core = {};
+  core.VERSION = '2.12';
+
+  core.API = 'https://jobsearch.api.jobtechdev.se/search';
+
+  // Version 1 av inställningarna (tre fasta spår). Används för att föra över äldre sparade inställningar.
+  const V1 = {
+    v: 1,
+    minScore: 1,
+    maxPages: 3,
+    ideell: {
+      areas: '0180 Stockholm\n0580 Linköping\n0581 Norrköping\n0586 Mjölby',
+      remote: true,
+      apiTerms: 'förening\nförbund\nkanslichef\ngeneralsekreterare\nverksamhetsutvecklare\nadministrativ chef',
+      employerMust: 'förening\nförbund\nstiftelse\nsamfund\nideell',
+      employerExclude: 'fack\nbostadsrätt\nkommunalförbund\nsamordningsförbund\nsparbank\nekonomisk förening\nförsäkringsförening',
+      positive: [
+        'verksamhetsutvecklare:2', 'verksamhetsutveckling', 'statsbidrag:2', 'föreningsstöd:2', 'föreningsutveckling:2', 'kanslichef:3', 'generalsekreterare:2',
+        'förbundskansli', 'kansli', 'personalansvar', 'chef', 'styrelse', 'årsmöte', 'protokoll',
+        'dataskyddsombud:2', 'dataskydd', 'GDPR', 'medlemsregister', 'medlemssystem', 'medlemsservice',
+        'statistik', 'nyckeltal', 'beslutsunderlag', 'systemförvaltning',
+        'IT-samordnare', 'ideell', 'barn och unga', 'föreningar', 'bidragshantering', 'bidrag', 'administration',
+        'processutveckling', 'förbättringsarbete',
+        'administrativ chef:3', 'ledningsgrupp:2', 'organisationsutvecklare:2', 'föreningsutvecklare:2',
+        'kvalitetssäkring', 'beställare', 'kravställning', 'prioritering', 'dashboard'
+      ].join('\n'),
+      negative: 'säljare\nchaufför',
+      hide: 'praktik\nferiearbete\nferiejobb'
+    },
+    it: {
+      areas: '0580 Linköping',
+      reserveAreas: '0581 Norrköping\n0586 Mjölby',
+      reservePenalty: 5,
+      remote: true,
+      apiTerms: [
+        'IT-samordnare', 'systemförvaltare', 'produktägare', 'förvaltningsledare',
+        'verksamhetsutvecklare IT', 'applikationsförvaltare', 'IT-förvaltare', 'systemägare',
+        'projektledare IT', 'project manager'
+      ].join('\n'),
+      positive: [
+        'systemförvaltare:3', 'produktägare:3',
+        'systemägare:2', 'förvaltningsledare:2', 'applikationsförvaltare:2', 'IT-förvaltare:2', 'verksamhetsutvecklare:2',
+        'kravställning:2', 'IT-samordnare:2',
+        'systemförvaltning:2', 'förvaltning', 'beställare',
+        'organisationsutvecklare', 'föreningsutvecklare', 'prioritering', 'ledningsgrupp', 'dashboard', 'nyckeltal', 'kvalitetssäkring', 'dataskydd', 'JavaScript', 'HTML',
+        'dataskyddsombud', 'GDPR', 'informationssäkerhet', 'IT-säkerhet', 'automatisering', 'verksamhetsutveckling',
+        'processförbättring', 'processutveckling', 'databas', 'systemstöd', 'användarstöd', 'IT-support',
+        'utbildning', 'analys', 'statistik', 'projektledning', 'projektledare:2', 'project manager:2', 'AI:2', 'affärssystem',
+        'administratör', 'behörighet',
+        'ideell', 'förening', 'förbund'
+      ].join('\n'),
+      negative: [
+        'utvecklare:3', 'programmerare:3', 'systemutvecklare:3', 'mjukvaruutvecklare:3', 'webbutvecklare:3',
+        'applikationsutvecklare:3', 'backendutvecklare:3', 'frontendutvecklare:3', 'fullstackutvecklare:3',
+        'javautvecklare:3', 'pythonutvecklare:3', 'HR-utvecklare:3', 'drifttekniker:3', 'driftstekniker:3',
+        'nätverkstekniker:3',
+        'servicedesk', 'helpdesk', 'IT-tekniker', 'supporttekniker',
+        'backend', 'frontend', 'fullstack', 'DevOps', 'Kubernetes', 'C#', '.NET'
+      ].join('\n'),
+      hide: 'praktik\nferiearbete\nferiejobb'
+    },
+    // Admin-jobb: privat och offentlig sektor, alltså arbetsgivare som inte klarar ideella spårets filter.
+    admin: {
+      areas: '0580 Linköping',
+      reserveAreas: '0581 Norrköping\n0586 Mjölby',
+      reservePenalty: 5,
+      remote: false,
+      apiTerms: [
+        'verksamhetsutvecklare', 'administrativ chef', 'kanslichef', 'kontorschef', 'administrativ samordnare',
+        'verksamhetsstrateg'
+      ].join('\n'),
+      excludeFields: 'Data/IT',
+      positive: [
+        'administrativ chef:3', 'kanslichef:3', 'kontorschef:3',
+        'verksamhetsutvecklare:2', 'verksamhetsstrateg:2', 'administrativ samordnare:2', 'ledningsgrupp:2',
+        'organisationsutvecklare:2', 'dataskyddsombud:2',
+        'verksamhetsutveckling', 'personalansvar', 'chef', 'styrelse', 'protokoll', 'dataskydd', 'GDPR', 'statistik',
+        'nyckeltal', 'beslutsunderlag', 'systemförvaltning', 'processutveckling',
+        'förbättringsarbete', 'kvalitetssäkring', 'beställare', 'kravställning', 'prioritering', 'dashboard',
+        'administration', 'statsbidrag', 'bidragshantering', 'budget'
+      ].join('\n'),
+      negative: 'säljare\ntelefonförsäljare\nkundtjänst\nreceptionist\nchaufför',
+      hide: 'praktik\nferiearbete\nferiejobb'
+    }
+  };
+
+  core.clone = (o) => JSON.parse(JSON.stringify(o));
+  core.parseLines = (t) => String(t == null ? '' : t).split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+
+  core.parseWords = (t) => core.parseLines(t).map((l) => {
+    const m = l.match(/^(.*\S)\s*:\s*(\d+(?:[.,]\d+)?)$/);
+    if (m) return { term: m[1].trim(), w: parseFloat(m[2].replace(',', '.')) };
+    return { term: l, w: 1 };
+  });
+
+  core.parseAreas = (t) => core.parseLines(t).map((l) => {
+    const m = l.match(/^(\S+)\s*(.*)$/);
+    return { code: m[1], label: (m[2] || m[1]).trim() };
+  });
+
+  // Kommuner, län och yrkesgrupper (SSYK nivå 4) från Arbetsförmedlingens taxonomi, hämtade 2026-11-25.
+  core.LAN = {"01": "Stockholms län", "03": "Uppsala län", "04": "Södermanlands län", "05": "Östergötlands län", "06": "Jönköpings län", "07": "Kronobergs län", "08": "Kalmar län", "09": "Gotlands län", "10": "Blekinge län", "12": "Skåne län", "13": "Hallands län", "14": "Västra Götalands län", "17": "Värmlands län", "18": "Örebro län", "19": "Västmanlands län", "20": "Dalarnas län", "21": "Gävleborgs län", "22": "Västernorrlands län", "23": "Jämtlands län", "24": "Västerbottens län", "25": "Norrbottens län"};
+  core.KOMMUNER = [["0114","Upplands Väsby"],["0115","Vallentuna"],["0117","Österåker"],["0120","Värmdö"],["0123","Järfälla"],["0125","Ekerö"],["0126","Huddinge"],["0127","Botkyrka"],["0128","Salem"],["0136","Haninge"],["0138","Tyresö"],["0139","Upplands-Bro"],["0140","Nykvarn"],["0160","Täby"],["0162","Danderyd"],["0163","Sollentuna"],["0180","Stockholm"],["0181","Södertälje"],["0182","Nacka"],["0183","Sundbyberg"],["0184","Solna"],["0186","Lidingö"],["0187","Vaxholm"],["0188","Norrtälje"],["0191","Sigtuna"],["0192","Nynäshamn"],["0305","Håbo"],["0319","Älvkarleby"],["0330","Knivsta"],["0331","Heby"],["0360","Tierp"],["0380","Uppsala"],["0381","Enköping"],["0382","Östhammar"],["0428","Vingåker"],["0461","Gnesta"],["0480","Nyköping"],["0481","Oxelösund"],["0482","Flen"],["0483","Katrineholm"],["0484","Eskilstuna"],["0486","Strängnäs"],["0488","Trosa"],["0509","Ödeshög"],["0512","Ydre"],["0513","Kinda"],["0560","Boxholm"],["0561","Åtvidaberg"],["0562","Finspång"],["0563","Valdemarsvik"],["0580","Linköping"],["0581","Norrköping"],["0582","Söderköping"],["0583","Motala"],["0584","Vadstena"],["0586","Mjölby"],["0604","Aneby"],["0617","Gnosjö"],["0642","Mullsjö"],["0643","Habo"],["0662","Gislaved"],["0665","Vaggeryd"],["0680","Jönköping"],["0682","Nässjö"],["0683","Värnamo"],["0684","Sävsjö"],["0685","Vetlanda"],["0686","Eksjö"],["0687","Tranås"],["0760","Uppvidinge"],["0761","Lessebo"],["0763","Tingsryd"],["0764","Alvesta"],["0765","Älmhult"],["0767","Markaryd"],["0780","Växjö"],["0781","Ljungby"],["0821","Högsby"],["0834","Torsås"],["0840","Mörbylånga"],["0860","Hultsfred"],["0861","Mönsterås"],["0862","Emmaboda"],["0880","Kalmar"],["0881","Nybro"],["0882","Oskarshamn"],["0883","Västervik"],["0884","Vimmerby"],["0885","Borgholm"],["0980","Gotland"],["1060","Olofström"],["1080","Karlskrona"],["1081","Ronneby"],["1082","Karlshamn"],["1083","Sölvesborg"],["1214","Svalöv"],["1230","Staffanstorp"],["1231","Burlöv"],["1233","Vellinge"],["1256","Östra Göinge"],["1257","Örkelljunga"],["1260","Bjuv"],["1261","Kävlinge"],["1262","Lomma"],["1263","Svedala"],["1264","Skurup"],["1265","Sjöbo"],["1266","Hörby"],["1267","Höör"],["1270","Tomelilla"],["1272","Bromölla"],["1273","Osby"],["1275","Perstorp"],["1276","Klippan"],["1277","Åstorp"],["1278","Båstad"],["1280","Malmö"],["1281","Lund"],["1282","Landskrona"],["1283","Helsingborg"],["1284","Höganäs"],["1285","Eslöv"],["1286","Ystad"],["1287","Trelleborg"],["1290","Kristianstad"],["1291","Simrishamn"],["1292","Ängelholm"],["1293","Hässleholm"],["1315","Hylte"],["1380","Halmstad"],["1381","Laholm"],["1382","Falkenberg"],["1383","Varberg"],["1384","Kungsbacka"],["1401","Härryda"],["1402","Partille"],["1407","Öckerö"],["1415","Stenungsund"],["1419","Tjörn"],["1421","Orust"],["1427","Sotenäs"],["1430","Munkedal"],["1435","Tanum"],["1438","Dals-Ed"],["1439","Färgelanda"],["1440","Ale"],["1441","Lerum"],["1442","Vårgårda"],["1443","Bollebygd"],["1444","Grästorp"],["1445","Essunga"],["1446","Karlsborg"],["1447","Gullspång"],["1452","Tranemo"],["1460","Bengtsfors"],["1461","Mellerud"],["1462","Lilla Edet"],["1463","Mark"],["1465","Svenljunga"],["1466","Herrljunga"],["1470","Vara"],["1471","Götene"],["1472","Tibro"],["1473","Töreboda"],["1480","Göteborg"],["1481","Mölndal"],["1482","Kungälv"],["1484","Lysekil"],["1485","Uddevalla"],["1486","Strömstad"],["1487","Vänersborg"],["1488","Trollhättan"],["1489","Alingsås"],["1490","Borås"],["1491","Ulricehamn"],["1492","Åmål"],["1493","Mariestad"],["1494","Lidköping"],["1495","Skara"],["1496","Skövde"],["1497","Hjo"],["1498","Tidaholm"],["1499","Falköping"],["1715","Kil"],["1730","Eda"],["1737","Torsby"],["1760","Storfors"],["1761","Hammarö"],["1762","Munkfors"],["1763","Forshaga"],["1764","Grums"],["1765","Årjäng"],["1766","Sunne"],["1780","Karlstad"],["1781","Kristinehamn"],["1782","Filipstad"],["1783","Hagfors"],["1784","Arvika"],["1785","Säffle"],["1814","Lekeberg"],["1860","Laxå"],["1861","Hallsberg"],["1862","Degerfors"],["1863","Hällefors"],["1864","Ljusnarsberg"],["1880","Örebro"],["1881","Kumla"],["1882","Askersund"],["1883","Karlskoga"],["1884","Nora"],["1885","Lindesberg"],["1904","Skinnskatteberg"],["1907","Surahammar"],["1960","Kungsör"],["1961","Hallstahammar"],["1962","Norberg"],["1980","Västerås"],["1981","Sala"],["1982","Fagersta"],["1983","Köping"],["1984","Arboga"],["2021","Vansbro"],["2023","Malung-Sälen"],["2026","Gagnef"],["2029","Leksand"],["2031","Rättvik"],["2034","Orsa"],["2039","Älvdalen"],["2061","Smedjebacken"],["2062","Mora"],["2080","Falun"],["2081","Borlänge"],["2082","Säter"],["2083","Hedemora"],["2084","Avesta"],["2085","Ludvika"],["2101","Ockelbo"],["2104","Hofors"],["2121","Ovanåker"],["2132","Nordanstig"],["2161","Ljusdal"],["2180","Gävle"],["2181","Sandviken"],["2182","Söderhamn"],["2183","Bollnäs"],["2184","Hudiksvall"],["2260","Ånge"],["2262","Timrå"],["2280","Härnösand"],["2281","Sundsvall"],["2282","Kramfors"],["2283","Sollefteå"],["2284","Örnsköldsvik"],["2303","Ragunda"],["2305","Bräcke"],["2309","Krokom"],["2313","Strömsund"],["2321","Åre"],["2326","Berg"],["2361","Härjedalen"],["2380","Östersund"],["2401","Nordmaling"],["2403","Bjurholm"],["2404","Vindeln"],["2409","Robertsfors"],["2417","Norsjö"],["2418","Malå"],["2421","Storuman"],["2422","Sorsele"],["2425","Dorotea"],["2460","Vännäs"],["2462","Vilhelmina"],["2463","Åsele"],["2480","Umeå"],["2481","Lycksele"],["2482","Skellefteå"],["2505","Arvidsjaur"],["2506","Arjeplog"],["2510","Jokkmokk"],["2513","Överkalix"],["2514","Kalix"],["2518","Övertorneå"],["2521","Pajala"],["2523","Gällivare"],["2560","Älvsbyn"],["2580","Luleå"],["2581","Piteå"],["2582","Boden"],["2583","Haparanda"],["2584","Kiruna"]];
+  core.YRKESGRUPPER = [["0110","KiVA_anS_RJh","Officerare"],["0210","dhgR_9jk_95r","Specialistofficerare"],["0310","jXUQ_rUV_iBv","Soldater m.fl."],["1111","qVHD_Hj5_PXh","Politiker"],["1112","ddGt_fEH_432","General-, landstings- och kommundirektörer m.fl."],["1113","ajwx_FvL_YuY","Chefstjänstemän i intresseorganisationer"],["1120","3i4a_Ufc_qpp","Verkställande direktörer m.fl."],["1210","mZsb_A1K_Gec","Ekonomi- och finanschefer"],["1220","mNoS_AN5_drn","Personal- och HR-chefer"],["1230","X1Ac_Y9P_PJo","Förvaltnings- och planeringschefer"],["1240","mpuA_s56_Hsy","Informations-, kommunikations- och PR-chefer"],["1250","Pz9M_srJ_Lc9","Försäljnings- och marknadschefer"],["1290","uxst_tkg_zDh","Övriga administrations- och servicechefer"],["1310","eWiB_mGP_MjE","IT-chefer"],["1320","nNxJ_YWy_vR2","Inköps-, logistik- och transportchefer"],["1330","QG4f_MCh_vND","Forsknings- och utvecklingschefer"],["1340","8SPu_K1k_5qR","Chefer inom arkitekt- och ingenjörsverksamhet"],["1350","4GAs_rKs_2Ne","Fastighets- och förvaltningschefer"],["1360","7mn2_kA9_ftp","Driftchefer inom bygg, anläggning och gruva"],["1370","pf1K_PTz_frm","Produktionschefer inom tillverkning"],["1380","9QMD_sZ3_ZjX","Förvaltare inom skogsbruk och lantbruk m.fl."],["1410","z8di_AqX_GBr","Chefer inom grund- och gymnasieskola samt vuxenutbildning"],["1420","1uau_t1u_rDL","Chefer inom förskoleverksamhet"],["1490","g6eC_Fwu_B3J","Övriga chefer inom utbildning"],["1510","womV_SEj_CAH","Chefer inom hälso- och sjukvård"],["1520","NxXz_fBh_w7j","Chefer inom socialt och kurativt arbete"],["1530","coyZ_Cyv_Srw","Chefer inom äldreomsorg"],["1540","x9mo_1VH_Rps","Chefer och ledare inom trossamfund"],["1590","sWzF_6pd_Y6L","Övriga chefer inom samhällsservice"],["1610","9Mn4_PNA_7Yz","Chefer inom bank, finans och försäkring"],["1710","eX3C_MtJ_nPA","Hotell- och konferenschefer"],["1720","hZLv_S5f_jo2","Restaurang- och kökschefer"],["1730","Fu4x_7KG_YgC","Chefer inom handel"],["1740","wby2_mwq_fWV","Chefer inom friskvård, sport och fritid"],["1790","NQTS_fou_E6u","Övriga chefer inom övrig servicenäring"],["2111","KM7d_Z6Y_LCJ","Fysiker och astronomer"],["2112","LP8B_auW_wMp","Meteorologer"],["2113","eofS_oZs_RZi","Kemister"],["2114","V7Yz_4WV_g4z","Geologer och geofysiker m.fl."],["2121","ZA1N_Z2B_nFQ","Matematiker och aktuarier"],["2122","jv1x_tpK_32p","Statistiker"],["2131","Z2MZ_eYc_Lfv","Cell- och molekylärbiologer m.fl."],["2132","e9FK_VKh_ahW","Växt- och djurbiologer"],["2133","dsK3_hkt_zGy","Farmakologer och biomedicinare"],["2134","XurM_DVs_ggn","Specialister och rådgivare inom lantbruk m.m."],["2135","3LdB_WEJ_8Ms","Specialister och rådgivare inom skogsbruk"],["2141","xm5G_vGn_iyk","Civilingenjörsyrken inom logistik och produktionsplanering"],["2142","XeBP_nMe_pXx","Civilingenjörsyrken inom bygg och anläggning"],["2143","SPYW_7Z1_ShT","Civilingenjörsyrken inom elektroteknik"],["2144","PRQn_9yw_NJA","Civilingenjörsyrken inom maskinteknik"],["2145","qn2U_dB9_Cmh","Civilingenjörsyrken inom kemi och kemiteknik"],["2146","rwpH_6RA_XTT","Civilingenjörsyrken inom gruvteknik och metallurgi"],["2149","mp2Y_vyC_RFV","Övriga civilingenjörsyrken"],["2161","41KB_bfk_5jR","Arkitekter m.fl."],["2162","ETAR_ggZ_Wuw","Landskapsarkitekter"],["2163","Pd51_xnr_KCY","Planeringsarkitekter m.fl."],["2164","GMDo_DVo_Yzh","Lantmätare"],["2171","DqLe_pH6_jyj","Industridesigner"],["2172","8Bmh_vtM_zts","Grafiska formgivare m.fl."],["2173","Mbt6_3ko_DiD","Designer inom spel och digitala medier"],["2179","PF4H_kQD_zpL","Övriga designer och formgivare"],["2181","Uw64_cuc_U3H","Arbetsmiljöingenjörer, yrkes- och miljöhygieniker"],["2182","puim_6PY_DGj","Miljö- och hälsoskyddsinspektörer"],["2183","rE1E_m3d_cx1","Specialister inom miljöskydd och miljöteknik"],["2211","nu7c_QuB_KVQ","Specialistläkare"],["2212","seu9_VoQ_VNo","ST-läkare"],["2213","ek9W_qqp_XpF","AT-läkare"],["2219","gXqW_s5Q_ZjN","Övriga läkare"],["2221","Z8ci_bBE_tmx","Grundutbildade sjuksköterskor"],["2222","7XXd_4St_nit","Barnmorskor"],["2223","nrVt_xUL_KdQ","Anestesisjuksköterskor"],["2224","oj4c_P4b_cja","Distriktssköterskor"],["2225","bEDv_SL7_VrL","Psykiatrisjuksköterskor"],["2226","PHJN_fva_yxs","Ambulanssjuksköterskor m.fl."],["2227","6eAB_cbY_i9T","Geriatriksjuksköterskor"],["2228","dyWo_sDb_MLQ","Intensivvårdssjuksköterskor"],["2231","cuaN_Rj5_YCc","Operationssjuksköterskor"],["2232","NFUg_y9y_1TY","Barnsjuksköterskor"],["2233","Bywn_Doc_3VF","Skolsköterskor"],["2234","6Fu3_qQA_9DK","Företagssköterskor"],["2235","1tGC_fXC_mxX","Röntgensjuksköterskor"],["2239","6zAR_EHM_Kwj","Övriga specialistsjuksköterskor"],["2241","VYeq_GDF_a2g","Psykologer"],["2242","UUQi_UJ5_MSb","Psykoterapeuter"],["2250","WL4E_r4b_ek4","Veterinärer"],["2260","HPxT_fQJ_zwT","Tandläkare"],["2271","aWki_4uA_adn","Kiropraktorer och naprapater m.fl."],["2272","s7vU_FhY_L5Z","Fysioterapeuter och sjukgymnaster"],["2273","TPH4_2AM_isT","Arbetsterapeuter"],["2281","TMsM_oNw_j6z","Apotekare"],["2282","Pq5C_SPC_bRA","Dietister"],["2283","pzch_NRY_9ZF","Audionomer och logopeder"],["2284","PUhV_DVQ_MM6","Optiker"],["2289","vTgW_pnr_QMp","Övriga specialister inom hälso- och sjukvård"],["2311","Gm5j_S2Y_aTB","Professorer"],["2312","cYCo_PxY_zQd","Universitets- och högskolelektorer"],["2313","P7eS_nP8_3dy","Forskarassistenter m.fl."],["2314","NNK9_F1o_pK5","Doktorander"],["2319","RPBE_x5M_cXX","Övriga universitets- och högskolelärare"],["2320","2x2V_UeL_6ke","Lärare i yrkesämnen"],["2330","4KhP_FxL_uZ5","Gymnasielärare"],["2341","oQUQ_D11_HPx","Grundskollärare"],["2342","CFW8_eBa_NaV","Fritidspedagoger"],["2343","5ek3_Cgq_WeZ","Förskollärare"],["2351","3FP7_4Eg_x8P","Speciallärare och specialpedagoger m.fl."],["2352","jJF3_qaQ_Zsh","Studie- och yrkesvägledare"],["2359","mcRJ_kq2_jFr","Övriga pedagoger med teoretisk specialistkompetens"],["2411","cRmd_536_pT1","Revisorer m.fl."],["2412","Uw4n_UB2_RCW","Controller"],["2413","pTr9_RBT_9ur","Finansanalytiker och investeringsrådgivare m.fl."],["2414","Bbkh_nrm_2J8","Traders och fondförvaltare"],["2415","WZCM_nfS_eAk","Nationalekonomer och makroanalytiker m.fl."],["2419","Y6yY_SuR_hVh","Övriga ekonomer"],["2421","Qo7p_wjf_gtv","Lednings- och organisationsutvecklare"],["2422","vPP6_rsw_dck","Planerare och utredare m.fl."],["2423","bjqk_F3A_5Hk","Personal- och HR-specialister"],["2431","WX67_Pfb_WMN","Marknadsanalytiker och marknadsförare m.fl."],["2432","k1Nx_auG_sNh","Informatörer, kommunikatörer och PR-specialister"],["2511","UXKZ_3zZ_ipB","Systemanalytiker och IT-arkitekter m.fl."],["2512","DJh5_yyF_hEM","Mjukvaru- och systemutvecklare m.fl."],["2513","Q5DF_juj_8do","Utvecklare inom spel och digitala media"],["2514","D9SL_mtn_vGM","Systemtestare och testledare"],["2515","cBBa_ngH_fCx","Systemförvaltare m.fl."],["2516","BAeH_eg8_T2d","IT-säkerhetsspecialister"],["2519","UxT1_tPF_Kbg","Övriga IT-specialister"],["2611","q8wL_kdi_WaW","Advokater"],["2612","qsJJ_EYo_fzA","Domare"],["2613","6aak_8eh_iwT","Åklagare"],["2614","DZVN_v5g_Fco","Affärs- och företagsjurister"],["2615","JfYV_ZGg_6rm","Förvaltnings- och organisationsjurister"],["2619","br6a_VVS_V3y","Övriga jurister"],["2621","Qbvf_6nd_Esn","Museiintendenter m.fl."],["2622","wVfo_Njx_1rB","Bibliotekarier och arkivarier"],["2623","sXgV_QFg_vpb","Arkeologer och specialister inom humaniora m.m."],["2641","zfve_s6G_tpc","Författare m.fl."],["2642","SgNH_hag_n9D","Journalister m.fl."],["2643","PQDm_Z63_zst","Översättare, tolkar och lingvister m.fl."],["2651","34Tn_BQQ_tfo","Bildkonstnärer m.fl."],["2652","AWJF_wqZ_va9","Musiker, sångare och kompositörer"],["2653","gmRr_7tt_eHj","Koreografer och dansare"],["2654","rYSG_3WJ_LmC","Regissörer och producenter av film, teater m.m."],["2655","iBUL_s38_izZ","Skådespelare"],["2661","pok1_ipJ_yzD","Socialsekreterare"],["2662","dJXy_Rpq_a2u","Kuratorer"],["2663","5uP5_Ugw_aVE","Biståndsbedömare m.fl."],["2669","n6iX_f2z_XfE","Övriga yrken inom socialt arbete"],["2671","2L2s_EU8_PzR","Präster"],["2672","wzeq_No2_LF1","Diakoner"],["3111","33Nt_DSs_YYA","Ingenjörer och tekniker inom industri, logistik och produktionsplanering"],["3112","thZP_oR7_WrY","Ingenjörer och tekniker inom bygg och anläggning"],["3113","nDaB_vdy_eAy","Ingenjörer och tekniker inom elektroteknik"],["3114","K8yg_U4C_gkY","Ingenjörer och tekniker inom maskinteknik"],["3115","v9nU_6Fw_4Qg","Ingenjörer och tekniker inom kemi och kemiteknik"],["3116","3jEy_yuT_aVo","Ingenjörer och tekniker inom gruvteknik och metallurgi"],["3117","ketV_G9W_GeR","GIS- och kartingenjörer"],["3119","mis4_feV_uex","Övriga ingenjörer och tekniker"],["3121","w6ud_quG_dgh","Arbetsledare inom bygg, anläggning och gruva"],["3122","dMVD_VYy_kgg","Arbetsledare inom tillverkning"],["3151","Rsoy_sS6_6c4","Maskinbefäl"],["3152","kDnq_Q98_sD3","Fartygsbefäl m.fl."],["3153","7n3y_FTE_qSe","Piloter m.fl."],["3154","yct8_Pun_DWd","Flygledare"],["3155","eRkT_cTv_H9v","Flygtekniker"],["3211","GC7L_Yw7_Mfo","Tekniker, bilddiagnostik och medicinteknisk utrustning"],["3212","wNrt_Ysj_WuT","Biomedicinska analytiker m.fl."],["3213","XjcN_5LT_bWx","Receptarier"],["3214","39yB_xPQ_ozd","Tandtekniker och ortopedingenjörer m.fl."],["3215","bExu_8gk_azk","Laboratorieingenjörer"],["3230","F19Z_oB6_pg3","Terapeuter inom alternativmedicin"],["3240","8q1B_5AR_CEM","Djursjukskötare m.fl."],["3250","4F9o_Jzv_Pwz","Tandhygienister"],["3311","aQpg_E2T_cWq","Mäklare inom finans"],["3312","FfMN_Bw1_qYR","Banktjänstemän"],["3313","q81z_3oD_1qu","Redovisningsekonomer"],["3314","Ru4W_zn2_LEz","Skadereglerare och värderare"],["3321","9dLz_BCK_oDA","Försäkringssäljare och försäkringsrådgivare"],["3322","oXSW_fbY_XrY","Företagssäljare"],["3323","85cq_6uK_4cK","Inköpare och upphandlare"],["3324","8A1f_sxQ_adT","Ordersamordnare m.fl."],["3331","AuTi_FEo_j3R","Speditörer och transportmäklare"],["3332","48KE_fDE_ryL","Evenemangs- och reseproducenter m.fl."],["3333","fsnw_ZCu_v2U","Arbetsförmedlare"],["3334","Fghp_zje_WA8","Fastighetsmäklare"],["3335","U8HK_Jdi_GuC","Fastighetsförvaltare"],["3339","dUuh_wwa_FGj","Övriga förmedlare"],["3341","H2Zj_eL9_x28","Gruppledare för kontorspersonal"],["3342","zKvJ_GnC_Szx","Domstols- och juristsekreterare m.fl."],["3343","vCAb_uuo_ek5","Chefssekreterare och VD-assistenter m.fl."],["3351","FKCE_Anf_zGH","Tull- och kustbevakningstjänstemän"],["3352","4W6S_1kA_nrv","Skattehandläggare"],["3353","ZQiZ_6Kd_D3a","Socialförsäkringshandläggare"],["3354","nuXg_Wjc_JPd","Säkerhetsinspektörer m.fl."],["3355","wCx8_rY3_XUT","Brandingenjörer och byggnadsinspektörer m.fl."],["3359","oEmP_NC1_sXE","Övriga handläggare"],["3360","rNcE_Zno_pD8","Poliser"],["3411","BWwk_fYX_S5B","Behandlingsassistenter och socialpedagoger m.fl."],["3412","x5rn_vga_gRK","Pastorer m.fl."],["3421","AwXA_EM4_71n","Professionella idrottsutövare"],["3422","EA6o_N1N_QtT","Idrottstränare och instruktörer m.fl."],["3423","aA2Z_9XX_R1v","Fritidsledare m.fl."],["3424","FpPP_jqK_xzT","Friskvårdskonsulenter och hälsopedagoger m.fl."],["3431","3J38_DNz_YKK","Fotografer"],["3432","CSUf_ZVM_a7Z","Inredare, dekoratörer och scenografer m.fl."],["3433","PH2M_uV4_r72","Inspicienter och scriptor m.fl."],["3439","xuSE_mtB_Mir","Övriga yrken inom kultur och underhållning"],["3441","yVZH_zHh_6fG","Trafiklärare"],["3449","1CX5_mZw_Vcq","Övriga utbildare och instruktörer"],["3451","XGyi_i4B_ME7","Köksmästare och souschefer"],["3452","h324_DPT_7Tw","Storhushållsföreståndare"],["3511","13md_uyV_BNG","Drifttekniker, IT"],["3512","hmaC_cfi_UKg","Supporttekniker, IT"],["3513","MYAz_x9m_2LJ","Systemadministratörer"],["3514","VCpu_5EN_bBt","Nätverks- och systemtekniker m.fl."],["3515","Fv7d_YhP_YmS","Webbmaster och webbadministratörer"],["3521","CkRH_4Qn_iX3","Bild- och sändningstekniker"],["3522","4BsK_q2C_sCL","Ljus-, ljud- och scentekniker"],["4111","ij8k_EwC_zyB","Ekonomiassistenter m.fl."],["4112","L7eh_ihX_vM5","Löne- och personaladministratörer"],["4113","MGk3_LvL_AU2","Backofficepersonal m.fl."],["4114","p16X_44f_rwZ","Marknads- och försäljningsassistenter"],["4115","iWcY_mko_rq2","Inköps- och orderassistenter"],["4116","ZQTR_hVC_QhJ","Skolassistenter m.fl."],["4117","2kLc_pto_DpV","Medicinska sekreterare, vårdadministratörer m.fl."],["4119","eQ4M_CNm_ozj","Övriga kontorsassistenter och sekreterare"],["4211","YHwG_fk2_MDL","Croupierer och oddssättare m.fl."],["4212","JAFv_ZaP_tDG","Inkasserare och pantlånare m.fl."],["4221","fdLf_oPp_wVw","Resesäljare och trafikassistenter m.fl."],["4222","pwRH_MT1_8nR","Kundtjänstpersonal"],["4223","4aPu_2nd_8X6","Telefonister"],["4224","bYde_Frc_xcB","Hotellreceptionister m.fl."],["4225","ByrL_ANp_UwV","Kontorsreceptionister"],["4226","83wV_GJa_vMd","Marknadsundersökare och intervjuare"],["4321","WhBn_FAp_ZNW","Arbetsledare inom lager och terminal"],["4322","kLyY_rwr_aJr","Lager- och terminalpersonal"],["4323","957L_kZK_rHZ","Transportledare och transportsamordnare"],["4410","TQkt_eeK_eNp","Arkiv- och biblioteksassistenter m.fl."],["4420","gaBh_1vR_tNE","Brevbärare och postterminalarbetare"],["5111","1Tso_4TB_RkE","Kabinpersonal m.fl."],["5112","s78G_Zp2_dkq","Tågvärdar och ombordansvariga m.fl."],["5113","A6X3_efC_VNy","Guider och reseledare"],["5120","BStc_SJh_DKG","Kockar och kallskänkor"],["5131","UjoW_meY_Zwt","Hovmästare och servitörer"],["5132","XFXX_Jq9_Y2a","Bartendrar"],["5141","LyBp_bY6_bZK","Frisörer"],["5142","xr7w_N6Q_QMA","Hudterapeuter"],["5143","uxHV_KXc_PKD","Massörer och massageterapeuter"],["5144","HATH_AfN_RRz","Fotterapeuter"],["5149","ezKk_kss_CiQ","Övriga skönhets- och kroppsterapeuter"],["5151","FtyZ_Joo_tB8","Städledare och husfruar"],["5152","df9D_e6y_61z","Fastighetsskötare"],["5161","R8bW_rsJ_b2G","Begravnings- och krematoriepersonal"],["5169","DSGC_nw7_WnH","Övrig servicepersonal"],["5221","Fp7x_Yqt_bx9","Säljande butikschefer och avdelningschefer i butik"],["5222","s1Qk_o98_2o1","Butikssäljare, dagligvaror"],["5223","YKL2_FCB_1yr","Butikssäljare, fackhandel"],["5224","AQrL_tTu_Wbg","Optikerassistenter"],["5225","JnTF_wXr_6Eh","Bensinstationspersonal"],["5226","M47D_MU2_dhS","Uthyrare"],["5227","41Az_ioZ_rmH","Apotekstekniker"],["5230","WNVp_RYe_zLX","Kassapersonal m.fl."],["5241","NCeZ_rSk_B4D","Eventsäljare och butiksdemonstratörer m.fl."],["5242","PxXc_16t_oZo","Telefonförsäljare m.fl."],["5311","Hi9c_iTe_gHH","Barnskötare"],["5312","XW9L_tA9_WaX","Elevassistenter m.fl."],["5321","jY19_knH_MJp","Undersköterskor, hemtjänst, hemsjukvård, äldreboende och habilitering"],["5323","LP4Z_ABV_gRm","Undersköterskor, vård- och specialavdelning och mottagning"],["5325","kHgb_AHf_vrY","Barnsköterskor"],["5326","3H17_ZZr_BEc","Ambulanssjukvårdare"],["5330","tAJS_JNb_hDH","Vårdbiträden"],["5341","7fNG_sve_JWU","Skötare"],["5342","7pz9_eY9_D2s","Vårdare, boendestödjare"],["5343","sq3e_WVv_Fjd","Personliga assistenter"],["5349","GiNX_ESA_AL1","Övrig vård- och omsorgspersonal"],["5350","5dxv_nVQ_N8o","Tandsköterskor"],["5411","ug5y_o6z_U3L","Brandmän"],["5412","hgAg_gLr_YGg","Kriminalvårdare"],["5413","iqZh_3yX_i8n","Väktare och ordningsvakter"],["5414","kZwz_D8K_bKs","SOS-operatörer m.fl."],["5419","ayQ4_G3W_A2w","Övrig bevaknings- och säkerhetspersonal"],["6111","k3R3_UkC_nK2","Odlare av jordbruksväxter, frukt och bär"],["6112","2xQ4_4kh_kTZ","Trädgårdsodlare"],["6113","XBh3_Xrm_C4R","Trädgårdsanläggare m.fl."],["6121","KYmy_iqC_xiQ","Uppfödare och skötare av lantbrukets husdjur"],["6122","MSzH_F2n_Emb","Uppfödare och skötare av sällskapsdjur"],["6129","Lrsj_wRZ_sFV","Övriga djuruppfödare och djurskötare"],["6130","RYCQ_ogb_uUY","Växtodlare och djuruppfödare, blandad drift"],["6210","qouP_wtb_93q","Skogsarbetare"],["6221","c8r8_e4L_gwj","Fiskodlare"],["6222","Lm3Z_gek_GYc","Fiskare"],["7111","9mJN_VwW_Xjg","Träarbetare, snickare m.fl."],["7112","NnB3_eWH_auo","Murare m.fl."],["7113","q2Ge_zrQ_zJb","Betongarbetare"],["7114","bZ4J_riZ_zK6","Anläggningsarbetare"],["7115","DPPw_4wa_AsH","Anläggningsdykare"],["7116","Y4j1_P17_wVA","Ställningsbyggare"],["7119","AD3U_cFH_rbe","Övriga byggnads- och anläggningsarbetare"],["7121","3g5x_Tm7_8QH","Takmontörer"],["7122","V79C_DD2_3Gj","Golvläggare"],["7123","cGxX_R9c_kW1","Isoleringsmontörer"],["7124","J17g_Q2a_2u1","Glastekniker"],["7125","fLKb_bJ3_69p","VVS-montörer m.fl."],["7126","3UzE_P8A_9sS","Kyl- och värmepumpstekniker m.fl."],["7131","QKvX_v7r_PNL","Målare"],["7132","dKUb_KBP_mw3","Lackerare och industrimålare"],["7133","SUfj_4D9_FNx","Skorstensfejare"],["7134","idjo_2Wr_a3E","Saneringsarbetare m.fl."],["7211","J9Vz_JxJ_Bji","Gjutare"],["7212","wQ1E_Bzk_ZyA","Svetsare och gasskärare"],["7213","bXfo_4hb_SXx","Byggnads- och ventilationsplåtslagare"],["7214","L4hA_SJP_SFi","Tunnplåtslagare"],["7215","TrwQ_RXT_W8a","Stålkonstruktionsmontörer och grovplåtsslagare"],["7221","q8Ho_3Xw_sHq","Smeder"],["7222","MSnK_3Z8_4qA","Verktygsmakare"],["7223","vaEp_iBS_c5h","Maskinställare och maskinoperatörer, metallarbete"],["7224","4bxV_58E_P9N","Slipare m.fl."],["7231","Lzpv_ofL_3H5","Motorfordonsmekaniker och fordonsreparatörer"],["7232","iGTu_bYL_2T7","Flygmekaniker m.fl."],["7233","KttZ_Skc_bMR","Underhållsmekaniker och maskinreparatörer"],["7311","e6nk_AGp_y28","Finmekaniker"],["7312","nwSm_phw_sPo","Guld- och silversmeder"],["7319","aKdV_u7V_R5j","Musikinstrumentmakare och övriga konsthantverkare"],["7321","LeQV_umf_wUS","Prepresstekniker"],["7322","XeJB_bkn_mRn","Tryckare"],["7323","mPzg_93F_QEv","Bokbindare m.fl."],["7411","yyF7_jsW_EeP","Installations- och serviceelektriker"],["7412","a75S_eLg_JWH","Industrielektriker"],["7413","MW1P_GNJ_4F9","Distributionselektriker"],["7420","fWrt_sLg_koW","Elektronikreparatörer och kommunikationselektriker m.fl."],["7521","v7W3_cLQ_q2S","Manuella ytbehandlare, trä"],["7522","1Nwn_GYH_wkH","Fin-, inrednings- och möbelsnickare"],["7523","VKKg_e4t_t46","Maskinsnickare och maskinoperatörer, träindustri"],["7531","mwVN_oEH_g9k","Skräddare och ateljésömmerskor m.fl."],["7532","UZBj_yDX_Ctp","Sömmare"],["7533","vhUJ_LyD_XWc","Tapetserare"],["7534","vJQk_YvC_XB7","Läderhantverkare och skomakare"],["7611","QqHf_XKZ_eyy","Slaktare och styckare m.fl."],["7612","5qT8_z9d_8rw","Bagare och konditorer"],["7613","dAu7_VyL_hsy","Provsmakare och kvalitetsbedömare"],["8111","f71c_gjL_RDq","Gruv- och stenbrottsarbetare"],["8112","LEvM_7Hs_w8i","Processoperatörer, stenkross- och malmförädling"],["8113","7zKm_4NW_eey","Brunnsborrare m.fl."],["8114","o31g_CX1_qhQ","Maskinoperatörer, cement-, sten- och betongvaror"],["8115","sX9n_CWa_KVC","Bergsprängare"],["8116","vCBT_Pnd_8UB","Stenhuggare m.fl."],["8121","YiQw_N87_zLU","Maskinoperatörer, ytbehandling"],["8122","m8TS_hdk_pSf","Valsverksoperatörer"],["8129","UcNa_inr_snV","Övriga maskin- och processoperatörer vid stål- och metallverk"],["8131","rxmK_wwM_1NA","Maskinoperatörer, farmaceutiska produkter"],["8132","Vfum_e6B_7Bw","Maskinoperatörer, kemisktekniska och fotografiska produkter"],["8141","ENV6_BNa_brP","Maskinoperatörer, gummiindustri"],["8142","yPQ4_EaN_Dtj","Maskinoperatörer, plastindustri"],["8143","iZLB_KpD_LLo","Maskinoperatörer, pappersvaruindustri"],["8151","4DET_dLf_iB9","Maskinoperatörer, blekning, färgning och tvättning"],["8159","skLS_kpa_Ui1","Övriga maskinoperatörer, textil-, skinn- och läderindustri"],["8161","gJtZ_EBc_n2z","Maskinoperatörer, kött- och fiskberedningsindustri"],["8162","yJk6_azD_ywF","Maskinoperatörer, mejeri"],["8163","kF59_fge_kts","Maskinoperatörer, kvarn-, bageri- och konfektyrindustri"],["8169","icae_Y69_H8E","Övriga maskinoperatörer, livsmedelsindustri m.m."],["8171","4obu_LL6_RqJ","Processoperatörer, pappersmassa"],["8172","1G6H_AuG_qyy","Processoperatörer, papper"],["8173","UdrS_qzV_P7i","Operatörer inom sågverk, hyvleri och plywood m.m."],["8174","AUs8_M5f_dLt","Maskinoperatörer inom ytbehandling, trä"],["8181","aU9p_ekE_Fqf","Maskinoperatörer, påfyllning, packning och märkning"],["8189","hxm6_xkr_dHm","Övriga process- och maskinoperatörer"],["8191","Cppd_9P7_HeR","Drifttekniker vid värme- och vattenverk"],["8192","QEBd_qHu_vGr","Processövervakare, kemisk industri"],["8193","E87t_egE_pjA","Processövervakare, metallproduktion"],["8199","7Zqy_hSM_Fig","Övriga drifttekniker och processövervakare"],["8211","shkw_ojo_UL2","Fordonsmontörer"],["8212","SgAJ_DW2_FN5","Montörer, elektrisk och elektronisk utrustning"],["8213","Kxm9_N3V_shF","Montörer, metall-, gummi- och plastprodukter"],["8214","8ddv_P8e_iYz","Montörer, träprodukter"],["8219","HXzD_qvt_HV6","Övriga montörer"],["8311","UGgc_Vm9_Bog","Lokförare"],["8312","nk6Z_5oD_QoM","Bangårdspersonal"],["8321","ffz2_2n3_R7g","Taxiförare m.fl."],["8329","P7Ay_ooF_pri","Övriga bil-, motorcykel- och cykelförare"],["8331","FiDm_2S8_gx7","Buss- och spårvagnsförare"],["8332","3MBw_pDA_P2F","Lastbilsförare m.fl."],["8341","KwVo_sQu_G2e","Förare av jordbruks- och skogsmaskiner"],["8342","3ZtN_hhA_SM7","Anläggningsmaskinförare m.fl."],["8343","XYzP_5Tn_7Ep","Kranförare m.fl."],["8344","MrcX_RDn_N53","Truckförare"],["8350","CbQK_7th_Tyf","Matroser och jungmän m.fl."],["9111","Z6TY_xDf_Yup","Städare"],["9119","o1gn_FoS_fB7","Övrig hemservicepersonal m.fl."],["9120","FjdF_H2e_tAG","Bilrekonditionerare, fönsterputsare m.fl."],["9210","1EBv_UzM_ozQ","Bärplockare och plantörer m.fl."],["9310","iHrC_aRv_fVm","Grovarbetare inom bygg och anläggning"],["9320","DxiF_hTo_b3X","Handpaketerare och andra fabriksarbetare"],["9331","SZ7Q_2zF_nFy","Hamnarbetare"],["9332","bwnk_nv2_1cR","Ramppersonal, flyttkarlar och varupåfyllare m.fl."],["9411","a8gg_ktU_w8V","Pizzabagare m.fl."],["9412","tPox_ie4_X9X","Restaurang- och köksbiträden m.fl."],["9413","1wqU_Jhj_amb","Kafé- och konditoribiträden"],["9520","xyW2_toA_Skh","Torg- och marknadsförsäljare m.fl."],["9610","X7HR_rZK_4wj","Renhållnings- och återvinningsarbetare"],["9621","qhbP_JEJ_HtK","Reklamutdelare och tidningsdistributörer"],["9622","9DdK_AZY_ZNK","Vaktmästare m.fl."],["9629","ieVp_d5L_rS9","Övriga servicearbetare"]];
+
+  const norm = (x) => String(x == null ? '' : x).trim().toLowerCase().replace(/\s+/g, ' ');
+  // Kommun- eller länsnamn (eller kod) till { type, code, name }. null om okänt.
+  core.findPlace = (name) => {
+    const raw = norm(name); const n = raw.replace(/ kommun$/, '');
+    if (!n) return null;
+    // "Linköpings kommun" ska också hittas (genitiv-s före ordet kommun).
+    const cands = raw.endsWith(' kommun') && n.endsWith('s') ? [n, n.slice(0, -1)] : [n];
+    const k = core.KOMMUNER.find(([c, l]) => cands.includes(norm(l)) || c === n);
+    if (k) return { type: 'kommun', code: k[0], name: k[1] };
+    for (const c of Object.keys(core.LAN)) {
+      const l = norm(core.LAN[c]);
+      if (l === n || c === n || l.replace(/ län$/, '') === n || l.replace(/s? län$/, '') === n) return { type: 'lan', code: c, name: core.LAN[c] };
+    }
+    return null;
+  };
+  core.findGroup = (name) => {
+    const n = norm(name);
+    const y = core.YRKESGRUPPER.find(([ssyk, id, l]) => norm(l) === n || ssyk === n || id.toLowerCase() === n);
+    return y ? { ssyk: y[0], id: y[1], name: y[2] } : null;
+  };
+  // places: [{ name, prio: 'plus' | 'reserv' | 'minus' }]
+  core.resolvePlaces = (places) => {
+    const out = { plus: { kommun: [], lan: [] }, reserv: { kommun: [], lan: [] }, minus: { kommun: [], lan: [] }, unknown: [] };
+    for (const p of places || []) {
+      const f = core.findPlace(p && p.name);
+      const prio = ['plus', 'reserv', 'minus'].includes(p && p.prio) ? p.prio : 'plus';
+      if (!f) { if (p && p.name) out.unknown.push(p.name); continue; }
+      const list = out[prio][f.type];
+      if (!list.includes(f.code)) list.push(f.code);
+    }
+    return out;
+  };
+  const inGeo = (g, code) => !!code && (g.kommun.includes(code) || g.lan.includes(String(code).slice(0, 2)));
+
+  // ---------- Spår ----------
+  core.TRACK_DEFAULTS = {
+    id: '', name: '', kind: 'normal', apiTerms: '', occupationGroups: '', places: [], remoteSearch: false, reservePenalty: 5,
+    positive: '', negative: '', hide: 'praktik\nferiearbete\nferiejobb', employerMust: '', employerExclude: '',
+    excludeEmployersOfTrack: '', orgForms: '', excludeFields: '', avoid: '', employmentExclude: '', minDuration: '', minScope: 0,
+    remoteBonusFull: 0, remoteBonusPartial: 0, goal: 0
+  };
+  core.KINDS = { normal: 'Vanligt spår', utanfor: 'Utanför dagpendlingsavstånd', bredd: 'Breddspår' };
+  // Organisationsform enligt första siffran i organisationsnumret.
+  core.ORGFORMS = { ideell: 'Ideell förening eller stiftelse', ekonomisk: 'Ekonomisk förening', aktiebolag: 'Aktiebolag',
+    handelsbolag: 'Handels- eller kommanditbolag', offentlig: 'Offentlig (kommun, region, stat)', ovrigt: 'Övrigt' };
+  // Organisationsnummer i formen 556036-0793, bara för juridiska personer (tredje siffran 2 eller högre).
+  // Enskilda firmor har ägarens personnummer, och det visas aldrig.
+  core.formatOrgNr = (orgnr) => {
+    let d = String(orgnr || '').replace(/\D/g, '');
+    if (d.length === 12 && d.startsWith('16')) d = d.slice(2);
+    if (d.length !== 10 || Number(d.charAt(2)) < 2) return '';
+    return d.slice(0, 6) + '-' + d.slice(6);
+  };
+  core.allabolagUrl = (orgNr) => 'https://www.allabolag.se/' + String(orgNr || '').replace(/\D/g, '');
+  core.orgForm = (orgnr) => {
+    const d = String(orgnr || '').replace(/\D/g, '').charAt(0);
+    if (!d) return '';
+    return { 8: 'ideell', 7: 'ekonomisk', 5: 'aktiebolag', 9: 'handelsbolag', 2: 'offentlig' }[d] || 'ovrigt';
+  };
+  core.stripBase = (t) => { const c = core.clone(t); delete c.base; return c; };
+  core.newTrack = (o) => {
+    const t = Object.assign(core.clone(core.TRACK_DEFAULTS), o || {});
+    if (!Array.isArray(t.places)) t.places = [];
+    if (!core.KINDS[t.kind]) t.kind = 'normal';
+    return t;
+  };
+  core.trackById = (settings, id) => (settings.tracks || []).find((t) => t.id === id) || null;
+  core.slug = (name, taken) => {
+    let b = norm(name).replace(/[åä]/g, 'a').replace(/ö/g, 'o').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'spar';
+    let id = b; let i = 2; while ((taken || []).includes(id)) id = b + '-' + (i++);
+    return id;
+  };
+
+  const mergeV1 = (saved) => {
+    const d = core.clone(V1);
+    if (!saved || typeof saved !== 'object') return d;
+    const merge = (a, b) => {
+      for (const k of Object.keys(a)) {
+        if (b && b[k] !== undefined) {
+          if (a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k];
+        }
+      }
+    };
+    merge(d, saved);
+    return d;
+  };
+  // För över inställningar från version 1 (tre fasta spår) till version 2 (valfria spår).
+  core.migrateV1 = (saved) => {
+    const s = mergeV1(saved);
+    const toPlaces = (txt, prio) => core.parseAreas(txt).map((a) => {
+      const k = core.KOMMUNER.find(([c]) => c === a.code);
+      return { name: k ? k[1] : a.label, prio };
+    });
+    const words = (t) => ({ apiTerms: t.apiTerms, positive: t.positive, negative: t.negative, hide: t.hide });
+    const i = s.ideell; const it = s.it; const ad = s.admin;
+    return {
+      v: 2, minScore: s.minScore, maxPages: s.maxPages, profile: { license: '', ownCar: false },
+      tracks: [
+        core.newTrack(Object.assign(words(i), { id: 'ideell', name: 'Ideella jobb', places: toPlaces(i.areas, 'plus'),
+          remoteSearch: !!i.remote, employerMust: i.employerMust, employerExclude: i.employerExclude })),
+        core.newTrack(Object.assign(words(it), { id: 'it', name: 'IT-jobb',
+          places: toPlaces(it.areas, 'plus').concat(toPlaces(it.reserveAreas, 'reserv')), reservePenalty: it.reservePenalty })),
+        core.newTrack(Object.assign(words(ad), { id: 'admin', name: 'Admin-jobb',
+          places: toPlaces(ad.areas, 'plus').concat(toPlaces(ad.reserveAreas, 'reserv')), reservePenalty: ad.reservePenalty,
+          excludeFields: ad.excludeFields, excludeEmployersOfTrack: 'ideell' }))
+      ]
+    };
+  };
+  // Läser sparade inställningar i valfri version och fyller i det som saknas.
+  core.loadSettings = (saved) => {
+    let out;
+    if (!saved || typeof saved !== 'object') out = core.clone(core.DEFAULTS);
+    else if (saved.v !== 2) out = core.migrateV1(saved);
+    else {
+      out = { v: 2, minScore: saved.minScore != null ? saved.minScore : 1, maxPages: saved.maxPages || 3,
+        profile: Object.assign({ license: '', ownCar: false }, saved.profile || {}),
+        tracks: (Array.isArray(saved.tracks) ? saved.tracks : []).map(core.newTrack) };
+    }
+    // base = det spåret senast importerades som. Standardspår utgår från standardorden.
+    for (const t of out.tracks) {
+      if (!t.base) {
+        const d = core.DEFAULTS && core.trackById(core.DEFAULTS, t.id);
+        t.base = core.stripBase(d || t);
+      }
+    }
+    return out;
+  };
+  core.mergeSettings = core.loadSettings;
+
+  const reCache = new Map();
+  core.re = (term) => {
+    if (!reCache.has(term)) {
+      const esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      reCache.set(term, new RegExp('(?<![\\p{L}\\p{N}])' + esc, 'iu'));
+    }
+    return reCache.get(term);
+  };
+
+  core.hash = (s) => {
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  };
+
+  // ---------- Datum ----------
+  core.isExpired = (deadline, todayStr) => !!deadline && String(deadline).slice(0, 10) < todayStr;
+  core.daysLeft = (deadline, todayStr) =>
+    Math.round((Date.parse(String(deadline).slice(0, 10)) - Date.parse(todayStr)) / 86400000);
+
+  // ---------- Körkort ----------
+  // En annons döljs bara när körkort uttalat krävs: Platsbankens fält, tydlig text
+  // ("Körkort B krävs") eller en klar formulering som "egen bil".
+  const KORT = /(?<![\p{L}])(körkort|förarbevis|driving licen[sc]e|driver'?s licen[sc]e)/giu;
+  const STRONG = /(?<![\p{L}])(egen bil|egna bilen|tillgång till (?:egen |egna )?bil(?:en)?|disponera[r]?(?: en| egen)? bil|bil krävs|köra bil|bilkörning|ykb|yrkesförarkompetens|taxiförarlegitimation|own car|access to a car)(?![\p{L}])/giu;
+  const REQW = /(?<![\p{L}])(krav|krävs|kräver|måste|förutsätter|förutsätts|erfordras|obligatorisk\p{L}*|ska ha|skall ha|ska inneha|nödvändig\p{L}*|behöver ha|behöver du ha)(?![\p{L}])/giu;
+  const MERW = /(?<![\p{L}])(meriter\p{L}*|önskvärt|önskas|fördel|bonus|plus|gärna|bra om)(?![\p{L}])/giu;
+  const NEG = [
+    /(?<![\p{L}])(inget|ingen|inte|ej|icke)(?![\p{L}])[^.\n]{0,16}(?<![\p{L}])(krav|kräver|krävs|nödvändig\p{L}*|obligatorisk\p{L}*|måste)(?![\p{L}])/iu,
+    /(?<![\p{L}])(krav|krävs|kräver|behövs|behöver|måste)(?![\p{L}])[^.\n]{0,15}(?<![\p{L}])(inte|ej|ingen|inget)(?![\p{L}])/iu,
+    /(?<![\p{L}])utan krav/iu
+  ];
+  const PERK = /erbjud|förmån|personalbil|leasing|tjänstebil|vi har bil|bilpool/iu;
+  const HEAD_REQ = /^(obligatoriska krav|skall-?krav|ska-?krav|krav|det krävs)(?![\p{L}])[^.]{0,40}$/iu;
+  const HEAD_MER = /^(meriterande|meriter|önskvärt|önskemål|vi ser gärna|det är en fördel|bra om du)(?![\p{L}])[^.]{0,40}$/iu;
+  const RANK = { '': 0, 'nämns': 1, 'meriterande': 2, 'krävs': 3 };
+
+  const sentenceAt = (t, i) => {
+    let a = i; while (a > 0 && !/[.!?\n;]/.test(t[a - 1])) a--;
+    let b = i; while (b < t.length && !/[.!?\n;]/.test(t[b])) b++;
+    return { s: t.slice(a, b), a };
+  };
+  const nearest = (rx, str, pos) => {
+    let best = null; let m; rx.lastIndex = 0;
+    while ((m = rx.exec(str))) {
+      const d = Math.abs(m.index - pos);
+      if (best === null || d < best) best = d;
+      if (m[0].length === 0) rx.lastIndex++;
+    }
+    return best;
+  };
+  // Rubrik som "Krav:" eller "Meriterande:" strax före en kort rad i en punktlista.
+  const headingContext = (t, a) => {
+    const lines = t.slice(Math.max(0, a - 500), a).split('\n').map((x) => x.trim());
+    let n = 0;
+    for (let i = lines.length - 1; i >= 0 && n < 10; i--) {
+      const l = lines[i]; if (!l) continue; n++;
+      const h = l.replace(/:$/, '');
+      if (HEAD_REQ.test(h)) return 'req';
+      if (HEAD_MER.test(h)) return 'mer';
+      if (l.length > 120) break;
+    }
+    return '';
+  };
+
+  // Returnerar { level: 'krävs' | 'meriterande' | 'nämns' | '', hide, reason }.
+  // profile: { license: 'B, BE' (tomt = inget körkort), ownCar: true/false }
+  core.licenseCheck = (hit, text, profile) => {
+    const p = profile || {};
+    const own = String(p.license || '').toUpperCase().split(/[\s,;]+/).filter(Boolean);
+    const hasLicense = own.length > 0;
+    if (hit && hit.driving_license_required === true) {
+      const req = (Array.isArray(hit.driving_license) ? hit.driving_license : []).map((x) => String((x && x.label) || '').toUpperCase()).filter(Boolean);
+      const missing = req.filter((c) => !own.includes(c));
+      if (!hasLicense || missing.length) {
+        return { level: 'krävs', hide: true, reason: 'Platsbankens fält: körkort ' + (req.length ? req.join(', ') + ' ' : '') + 'krävs' };
+      }
+    }
+    if (hit && hit.access_to_own_car === true && !p.ownCar) {
+      return { level: 'krävs', hide: true, reason: 'Platsbankens fält: tillgång till egen bil krävs' };
+    }
+    const t = String(text || '').replace(/[ \t]+/g, ' ');
+    let level = ''; let reason = ''; let car = false;
+    const set = (lv, str, strong) => {
+      if (RANK[lv] > RANK[level]) {
+        const c = str.trim().replace(/\s+/g, ' ');
+        level = lv; reason = c.length > 180 ? c.slice(0, 180) + '…' : c; car = !!strong;
+      }
+    };
+    const scan = (rx, strong) => {
+      let m; rx.lastIndex = 0;
+      while ((m = rx.exec(t))) {
+        const { s: str, a } = sentenceAt(t, m.index); const pos = m.index - a;
+        const mer = nearest(MERW, str, pos); const req = nearest(REQW, str, pos);
+        let lv;
+        if (NEG.some((r) => r.test(str))) lv = mer != null ? 'meriterande' : 'nämns';
+        else if (strong) lv = (mer != null && (req == null || mer < req)) ? 'meriterande' : (PERK.test(str) ? 'nämns' : 'krävs');
+        else if (req != null && (mer == null || req <= mer)) lv = 'krävs';
+        else if (mer != null) lv = 'meriterande';
+        else { const h = headingContext(t, a); lv = h === 'req' ? 'krävs' : (h === 'mer' ? 'meriterande' : 'nämns'); }
+        set(lv, str, strong);
+      }
+    };
+    scan(KORT, false); scan(STRONG, true);
+    if (RANK[level] < RANK['meriterande'] && hit && Array.isArray(hit.driving_license) && hit.driving_license.length) {
+      level = 'meriterande'; reason = 'Platsbankens fält: körkort nämns, inte uttalat krav';
+    }
+    // Med körkort döljs bara krav på egen bil i texten, och bara om användaren saknar bil.
+    const hide = level === 'krävs' && (!hasLicense || (car && !p.ownCar));
+    return { level, hide, reason };
+  };
+  core.licenseInfo = (hit, text, profile) => core.licenseCheck(hit, text, profile).level;
+
+  // ---------- Kompetenskrav ----------
+  // Hämtas först från Platsbankens fält (must_have / nice_to_have), sedan ur annonstexten:
+  // punkter och korta rader under rubriker som "Krav", "Vi söker dig som" och "Meriterande".
+  const BULLET = /^\s*(?:[-–—•·*▪►✓✔]|\d{1,2}[.)])\s*/u;
+  const H_REQ_IN = /(?<![\p{L}])(krav|kravprofil|kvalifikationer|kompetens\p{L}*|vi söker dig|vi söker en|du som söker|din profil|om dig|vem är du|vi tror att du|för att lyckas|vem vi söker|vem söker vi|vad vi söker|det krävs|du har|du behöver|du ska ha|du bör ha|din bakgrund|bakgrund och)/iu;
+  const H_REQ_FULL = /^(krav|kravprofil|kvalifikationer|kompetenskrav|kompetens|din kompetens|din profil|profil|om dig|vem är du|vem vi söker|vem söker vi|vad vi söker|vi söker dig|vi söker dig som|det krävs|för att lyckas|ska-?krav|skall-?krav|obligatoriska krav|grundläggande krav|erfarenhet|bakgrund|din bakgrund|utbildning och erfarenhet|erfarenhet och kompetens|kvalifikationer och erfarenhet)$/iu;
+  const H_MER_IN = /(?<![\p{L}])(meriter\p{L}*|önskvärt|önskvärda|önskemål|vi ser gärna|ser vi gärna|det är en fördel|fördel om|bra om du|plus om|bonus)(?![\p{L}])/iu;
+  const H_MER_FULL = /^(meriterande|meriter|önskvärt|önskvärda kvalifikationer|meriterande kvalifikationer|det är meriterande|vi ser gärna)$/iu;
+  const H_END = /^(arbetsuppgifter|dina arbetsuppgifter|om tjänsten|om jobbet|om rollen|tjänsten|vi erbjuder|vad vi erbjuder|det här erbjuder vi|vi kan erbjuda|om oss|om företaget|om organisationen|om arbetsgivaren|om föreningen|om förbundet|ansökan|ansök|så ansöker du|övrigt|övrig information|anställningsform|anställningsvillkor|villkor|tillträde|lön|kontakt|kontaktuppgifter|urval|rekryteringsprocess|placering|arbetstid|om arbetsplatsen)(?![\p{L}])/iu;
+  const ITEM_MER = /(?<![\p{L}])(meriter\p{L}*|önskvärt|önskvärd|är en fördel|ser vi gärna|vi ser gärna|är ett plus)(?![\p{L}])/iu;
+
+  // 'req' | 'mer' | 'end' | ''
+  const headKind = (line) => {
+    const l = line.trim();
+    if (BULLET.test(l)) return '';
+    const colon = /:$/.test(l); const h = l.replace(/:$/, '').trim();
+    if (!h || h.length > 100) return '';
+    const short = h.length <= 45 && !/[.!?]/.test(h);
+    if (short && H_END.test(h)) return 'end';
+    if (colon) { if (H_MER_IN.test(h)) return 'mer'; if (H_REQ_IN.test(h)) return 'req'; return ''; }
+    if (short && H_MER_FULL.test(h)) return 'mer';
+    if (short && H_REQ_FULL.test(h)) return 'req';
+    return '';
+  };
+
+  core.requirements = (hit, text) => {
+    const req = []; const mer = []; const keys = new Set(); const MAX = 10;
+    const add = (list, s) => {
+      let c = String(s || '').replace(BULLET, '').replace(/\s+/g, ' ').trim().replace(/[.;,:]+$/, '').trim();
+      if (c.length < 3 || list.length >= MAX) return;
+      if (c.length > 200) c = c.slice(0, 200) + '…';
+      c = c.charAt(0).toUpperCase() + c.slice(1);
+      const k = c.toLowerCase(); if (keys.has(k)) return;
+      keys.add(k); list.push(c);
+    };
+    const fromField = (o, list) => {
+      if (!o || typeof o !== 'object') return;
+      ['skills', 'languages', 'work_experiences', 'education', 'education_level'].forEach((k) =>
+        (Array.isArray(o[k]) ? o[k] : []).forEach((x) => add(list, x && (x.label || x.concept_label || x.name))));
+    };
+    fromField(hit && hit.must_have, req); fromField(hit && hit.nice_to_have, mer);
+
+    let sec = ''; let items = 0; let blank = false;
+    const put = (s) => {
+      const parts = s.length > 160 ? s.split(/(?<=[.!?])\s+/) : [s];
+      for (const p of parts) {
+        if (items >= 12) return;
+        add(sec === 'mer' || ITEM_MER.test(p) ? mer : req, p); items++;
+      }
+    };
+    for (const raw of String(text || '').split(/\r?\n/)) {
+      const l = raw.trim();
+      if (!l) { blank = true; continue; }
+      const kind = headKind(l);
+      if (kind === 'req' || kind === 'mer') { sec = kind; items = 0; blank = false; continue; }
+      if (kind === 'end') { sec = ''; blank = false; continue; }
+      const inl = !BULLET.test(l) && l.match(/^([^:]{2,40}):\s*(\S.*)$/);
+      if (inl) {
+        const k2 = headKind(inl[1] + ':');
+        if (k2 === 'req' || k2 === 'mer') { sec = k2; items = 0; blank = false; put(inl[2]); continue; }
+      }
+      if (!sec) { blank = false; continue; }
+      if (blank && items > 0 && !BULLET.test(l)) { sec = ''; blank = false; continue; }
+      blank = false;
+      put(l);
+    }
+    return { req, mer };
+  };
+
+  // Markerar krav som matchar dina plusord. Påverkar inte poängen.
+  core.markReqs = (list, pos) => (list || []).map((t) => ({ text: t, ok: core.matchesAny(t, pos) }));
+
+  // ---------- Heltid / deltid ----------
+  core.hoursLabel = (hit, text) => {
+    let label = (hit && hit.working_hours_type && hit.working_hours_type.label) || '';
+    const s = hit && hit.scope_of_work;
+    if (s && (s.min || s.max)) {
+      const lo = s.min; const hi = s.max;
+      if (!(lo === 100 && (!hi || hi === 100))) {
+        const r = (!hi || lo === hi) ? String(lo || hi) : (lo + '–' + hi);
+        label = (label ? label + ' ' : '') + r + ' %';
+      }
+    }
+    if (!label) {
+      const t = String(text || ''); const h = /(?<![\p{L}])heltid/iu.test(t); const d = /(?<![\p{L}])deltid/iu.test(t);
+      if (h && d) label = 'Heltid/deltid'; else if (h) label = 'Heltid'; else if (d) label = 'Deltid';
+    }
+    return label;
+  };
+
+  // ---------- Distans och kontorsnärvaro ----------
+  const NUMW = { en: 1, ett: 1, två: 2, tre: 3, fyra: 4, fem: 5 };
+  const num = (s) => (s == null ? null : (/^\d$/.test(s) ? Number(s) : (NUMW[s.toLowerCase()] || null)));
+  const NUMRE = '(\\d|en|ett|två|tre|fyra|fem)';
+  const RANGE = NUMRE + '(?:\\s*(?:-|–|till|eller)\\s*' + NUMRE + ')?';
+  const WEEK = '(?:i veckan|per vecka|\\/vecka|varje vecka)';
+  const OFFICE = '(?:kontor|på plats|närvaro|arbetsplats)';
+  const PATTERNS = [
+    new RegExp(RANGE + '\\s*dag(?:ar)?\\s*' + WEEK + '[^.\\n]{0,60}?' + OFFICE, 'iu'),
+    new RegExp(OFFICE + '[^.\\n]{0,60}?' + RANGE + '\\s*dag(?:ar)?\\s*' + WEEK, 'iu')
+  ];
+  const FULLREMOTE = /(helt|fullt|100\s?%)\s*(på )?(distans|remote)|(distans|remote)\s*100\s?%|fully remote|helt remote|arbeta var du vill/i;
+
+  core.officeDays = (text) => {
+    const t = String(text || '').replace(/[ \t]+/g, ' ');
+    for (const p of PATTERNS) {
+      const m = t.match(p);
+      if (!m) continue;
+      // dagarna avser troligen hemmaarbete om hemma/distans står i samma mening strax före eller i träffen
+      const pre = t.slice(Math.max(0, m.index - 14), m.index).split(/[.!?\n]/).pop();
+      if (/hemma|hemifrån|distans|remote/i.test(pre + m[0])) continue;
+      const a = num(m[1]); const b = num(m[2]);
+      const mx = Math.max(a || 0, b || 0);
+      if (mx > 0) return mx;
+    }
+    return null;
+  };
+
+  // null = inget distanssignal. Annars { mode, days }.
+  core.officeMode = (ad, viaRemote) => {
+    const wm = String(ad.workplaceModel || '');
+    if (/distans/i.test(wm)) return { mode: 'distans', days: null, field: true };
+    const t = ad.headline + '\n' + ad.text;
+    if (/hybrid/i.test(wm)) {
+      const d = core.officeDays(t);
+      if (d != null) return d > 1 ? { mode: 'kontor>1', days: d, field: true } : { mode: 'kontor≤1', days: d, field: true };
+      return { mode: 'hybrid', days: null, field: true };
+    }
+    if (/på plats/i.test(wm)) return { mode: 'plats', days: null, field: true };
+    if (!(viaRemote || /distans|remote|hemifrån|hybrid/i.test(t))) return null;
+    if (FULLREMOTE.test(t)) return { mode: 'distans', days: null };
+    const d = core.officeDays(t);
+    if (d != null) return d > 1 ? { mode: 'kontor>1', days: d } : { mode: 'kontor≤1', days: d };
+    return { mode: 'oklart', days: null };
+  };
+
+  core.officeLabel = (mode, days) => ({
+    'distans': 'Distans',
+    'kontor>1': 'Distans + kontor' + (days ? ' (' + days + ' dagar/v)' : ''),
+    'kontor≤1': 'Distans, kontor ≤ 1 dag/v',
+    'oklart': 'Kontorsnärvaro: oklart',
+    'hybrid': 'Hybridarbete',
+    'plats': 'Arbete på plats'
+  }[mode] || '');
+  // Distans ger bara pluspoäng, aldrig minus.
+  core.remoteBonus = (mode, track) => {
+    if (mode === 'distans') return Number(track.remoteBonusFull) || 0;
+    if (mode === 'hybrid' || mode === 'kontor≤1' || mode === 'kontor>1') return Number(track.remoteBonusPartial) || 0;
+    return 0;
+  };
+
+  // ---------- Annonser ----------
+  // Tar bort mjuka bindestreck och skriver "verksamhets-utvecklare" ihop, så att
+  // verksamhetsutvecklare i alla former aldrig räknas som utvecklartjänst.
+  core.cleanText = (s) => String(s || '').replace(/­/g, '')
+    .replace(/(verksamhets)-[ \t]*(utveckl)/giu, '$1$2');
+
+  core.normalize = (hit, profile) => {
+    const rawText = (hit.description && hit.description.text) || '';
+    const text = core.cleanText(rawText);
+    const emp = (hit.employer && (hit.employer.name || hit.employer.workplace)) || '';
+    const wa = hit.workplace_address || {};
+    const lic = core.licenseCheck(hit, text, profile);
+    const lab = (o) => (o && o.label) || '';
+    const ad = {
+      id: String(hit.id),
+      headline: core.cleanText(hit.headline),
+      employer: emp,
+      municipality: wa.municipality || '',
+      municipalityCode: String(wa.municipality_code || ''),
+      published: hit.publication_date || '',
+      deadline: hit.application_deadline || '',
+      url: hit.webpage_url || ('https://arbetsformedlingen.se/platsbanken/annonser/' + hit.id),
+      applyUrl: core.safeUrl(hit.application_details && hit.application_details.url),
+      text: text,
+      removed: hit.removed === true,
+      hours: core.hoursLabel(hit, text),
+      license: lic.level,
+      licenseHide: lic.hide,
+      licenseReason: lic.reason,
+      reqs: core.requirements(hit, text),
+      occupationField: lab(hit.occupation_field),
+      orgForm: core.orgForm(hit.employer && hit.employer.organization_number),
+      orgNr: core.formatOrgNr(hit.employer && hit.employer.organization_number),
+      occupationGroup: lab(hit.occupation_group),
+      employmentType: lab(hit.employment_type),
+      duration: lab(hit.duration),
+      scopeMax: hit.scope_of_work && hit.scope_of_work.max != null ? Number(hit.scope_of_work.max) : null,
+      workplaceModel: lab(hit.workplace_model)
+    };
+    // Hashen bygger på originaltexten, så att redan sedda annonser inte blir "Ändrad" av rensningen.
+    ad.hash = core.hash([hit.headline || '', ad.employer, rawText, ad.deadline, hit.last_publication_date || '', ad.municipality].join('|'));
+    return ad;
+  };
+
+  core.matchesAny = (str, words) => words.some((w) => core.re(w.term).test(str));
+  core.firstMatch = (str, words) => words.find((w) => core.re(w.term).test(str)) || null;
+
+  const durationRank = (label) => {
+    const l = String(label || '');
+    if (!l) return null;
+    if (/tills vidare/i.test(l)) return 4;
+    if (/6 månader eller längre/i.test(l)) return 3;
+    if (/3 månader/i.test(l)) return 2;
+    if (/dag|månad|vecka/i.test(l)) return 1;
+    return null;
+  };
+  // Första meningen där ett ord att undvika står utan nekande ord strax före ("inget nattarbete" döljer inte).
+  const NEG_BEFORE = /(?<![\p{L}])(inget|ingen|inga|inte|ej|utan|aldrig|slipper|undantag från)(?![\p{L}])[^.!?\n]{0,25}$/iu;
+  core.avoidHit = (full, words) => {
+    for (const w of words) {
+      const rx = new RegExp(core.re(w.term).source, 'giu'); let m;
+      while ((m = rx.exec(full))) {
+        const { s: sent, a } = sentenceAt(full, m.index);
+        if (!NEG_BEFORE.test(sent.slice(0, m.index - a))) return sent.trim().replace(/\s+/g, ' ');
+        if (m[0].length === 0) rx.lastIndex++;
+      }
+    }
+    return '';
+  };
+  core.DURATIONS = { '': 'Alla', '3m': 'Minst 3 månader', '6m': 'Minst 6 månader', 'tillsvidare': 'Bara tills vidare' };
+  const DUR_NEED = { '3m': 2, '6m': 3, 'tillsvidare': 4 };
+  // Dölj enligt Platsbankens fält och spårets lista över sådant att undvika. Returnerar orsak eller ''.
+  core.hideReason = (ad, t) => {
+    const empl = core.parseLines(t.employmentExclude).map(norm);
+    if (ad.employmentType && empl.some((x) => norm(ad.employmentType).includes(x))) return 'Platsbankens fält: ' + ad.employmentType;
+    const need = DUR_NEED[t.minDuration]; const r = durationRank(ad.duration);
+    if (need && r != null && r < need) return 'Platsbankens fält: varaktighet ' + ad.duration;
+    const ms = Number(t.minScope) || 0;
+    if (ms && ad.scopeMax != null && ad.scopeMax < ms) return 'Platsbankens fält: omfattning högst ' + ad.scopeMax + ' %';
+    const avoid = core.parseWords(t.avoid);
+    if (avoid.length) {
+      const full = ad.headline + '\n' + ad.text; const hit = core.avoidHit(full, avoid);
+      if (hit) return 'Texten: ' + (hit.length > 160 ? hit.slice(0, 160) + '…' : hit);
+    }
+    return '';
+  };
+  core.isHidden = (ad, hideWords) => core.matchesAny(ad.headline + ' ' + ad.employer, hideWords);
+
+  core.employerOk = (ad, must, exclude) => {
+    const e = ad.employer.toLowerCase();
+    if (!must.some((w) => e.includes(w.term.toLowerCase()))) return false;
+    if (exclude.some((w) => e.includes(w.term.toLowerCase()))) return false;
+    return true;
+  };
+
+  const fmt = (n) => Math.round(n * 10) / 10;
+  // hits/negHits: [{ term, pts }], sorterade efter poäng.
+  core.scoreAd = (ad, pos, neg) => {
+    let score = 0; const hits = []; const negHits = [];
+    const one = (list, sign, out) => {
+      for (const { term, w } of list) {
+        const re = core.re(term);
+        const inH = re.test(ad.headline); const inT = re.test(ad.text);
+        if (inH || inT) {
+          const p = (inH ? 3 : 0) * w + (inT ? 1 : 0) * w;
+          score += sign * p; out.push({ term, pts: fmt(sign * p) });
+        }
+      }
+    };
+    one(pos, 1, hits); one(neg, -1, negHits);
+    hits.sort((a, b) => b.pts - a.pts); negHits.sort((a, b) => a.pts - b.pts);
+    return { score: fmt(score), hits, negHits };
+  };
+
+  core.classify = (ad, seen) => {
+    const s = seen[ad.id];
+    if (!s) return 'ny';
+    if (s.hash !== ad.hash) return 'ändrad';
+    return 'sedd';
+  };
+
+  core.buildUrl = (params) => {
+    const q = [];
+    for (const k of Object.keys(params)) {
+      const v = params[k];
+      if (v === undefined || v === null || v === '') continue;
+      if (Array.isArray(v)) v.forEach((x) => q.push(encodeURIComponent(k) + '=' + encodeURIComponent(x)));
+      else q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+    }
+    return core.API + '?' + q.join('&');
+  };
+
+  core.fetchAll = async (params, maxPages, fetchFn) => {
+    const limit = 100; const all = [];
+    for (let p = 0; p < maxPages; p++) {
+      const url = core.buildUrl(Object.assign({}, params, { limit, offset: p * limit, resdet: 'full' }));
+      const r = await fetchFn(url, { headers: { Accept: 'application/json' }, credentials: 'omit' });
+      if (!r.ok) {
+        let body = ''; try { body = (await r.text()).slice(0, 300); } catch (e) { /* ignore */ }
+        throw new Error('Platsbanken svarade ' + r.status + ' på sökningen \'' + (params.q || '') + '\'.\n' + body);
+      }
+      const j = await r.json();
+      const hits = j.hits || [];
+      all.push(...hits);
+      const total = j.total && j.total.value;
+      if (hits.length < limit || (typeof total === 'number' && all.length >= total)) break;
+    }
+    return all;
+  };
+
+  // track: spårets id. settings: inställningar version 2.
+  core.runTrack = async (trackId, settings, fetchFn, onProgress) => {
+    const t = core.trackById(settings, trackId);
+    if (!t) throw new Error('Spåret finns inte: ' + trackId);
+    const profile = settings.profile || {};
+    const terms = core.parseLines(t.apiTerms);
+    const geo = core.resolvePlaces(t.places);
+    const muni = geo.plus.kommun.concat(geo.reserv.kommun.filter((c) => !geo.plus.kommun.includes(c)));
+    const reg = geo.plus.lan.concat(geo.reserv.lan.filter((c) => !geo.plus.lan.includes(c)));
+    const geoParams = {}; if (muni.length) geoParams.municipality = muni; if (reg.length) geoParams.region = reg;
+    const hasGeo = muni.length + reg.length > 0;
+    const errors = [];
+    if (geo.unknown.length) errors.push('Okända orter (hoppas över): ' + geo.unknown.join(', '));
+    const groups = [];
+    for (const g of core.parseLines(t.occupationGroups)) {
+      const f = core.findGroup(g); if (f) groups.push(f); else errors.push('Okänd yrkesgrupp (hoppas över): ' + g);
+    }
+
+    const jobs = [];
+    const add = (base) => {
+      if (hasGeo) jobs.push({ params: Object.assign({}, base, geoParams), remote: false });
+      if (t.remoteSearch) jobs.push({ params: Object.assign({}, base, { remote: 'true' }), remote: true });
+    };
+    for (const term of terms) add({ q: term });
+    for (const g of groups) add({ 'occupation-group': g.id });
+
+    const found = new Map();
+    let done = 0;
+    const queue = jobs.slice();
+    const worker = async () => {
+      while (queue.length) {
+        const job = queue.shift();
+        try {
+          const hits = await core.fetchAll(job.params, settings.maxPages, fetchFn);
+          for (const h of hits) {
+            const ad = core.normalize(h, profile);
+            if (ad.removed) continue;
+            const f = found.get(ad.id) || { ad, viaRemote: false, viaArea: false };
+            if (job.remote) f.viaRemote = true; else f.viaArea = true;
+            found.set(ad.id, f);
+          }
+        } catch (e) { errors.push(e.message || String(e)); }
+        done++; if (onProgress) onProgress(done, jobs.length);
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+
+    const pos = core.parseWords(t.positive); const neg = core.parseWords(t.negative);
+    const hide = core.parseWords(t.hide);
+    const must = core.parseWords(t.employerMust); const excl = core.parseWords(t.employerExclude);
+    const other = t.excludeEmployersOfTrack ? core.trackById(settings, t.excludeEmployersOfTrack) : null;
+    const oMust = other ? core.parseWords(other.employerMust) : []; const oExcl = other ? core.parseWords(other.employerExclude) : [];
+    const exclFields = core.parseLines(t.excludeFields).map(norm);
+    const forms = core.parseLines(t.orgForms).filter((x) => core.ORGFORMS[x]);
+    const minScore = Number(settings.minScore) || 0;
+
+    const out = []; const hidden = [];
+    for (const f of found.values()) {
+      const ad = f.ad;
+      if (core.isHidden(ad, hide)) continue;
+      // Organisationsform eller namn: visas om formen är vald ELLER namnet innehåller något av orden.
+      if (forms.length || must.length) {
+        const formOk = forms.length > 0 && !!ad.orgForm && forms.includes(ad.orgForm);
+        const nameOk = must.length > 0 && must.some((w) => ad.employer.toLowerCase().includes(w.term.toLowerCase()));
+        const decided = ad.orgForm ? true : must.length > 0; // utan organisationsnummer avgör bara namnet
+        if (decided && !formOk && !nameOk) continue;
+      }
+      if (excl.some((w) => ad.employer.toLowerCase().includes(w.term.toLowerCase()))) continue;
+      if (oMust.length && core.employerOk(ad, oMust, oExcl)) continue;
+      if (exclFields.includes(norm(ad.occupationField))) continue;
+      const sc = core.scoreAd(ad, pos, neg);
+      let reason = ad.licenseHide ? ad.licenseReason : '';
+      if (!reason && f.viaRemote && !f.viaArea && inGeo(geo.minus, ad.municipalityCode)) reason = 'Minusort: ' + ad.municipality;
+      if (!reason) reason = core.hideReason(ad, t);
+      if (reason) {
+        if (sc.score >= minScore) {
+          hidden.push({ id: ad.id, headline: ad.headline, employer: ad.employer, municipality: ad.municipality,
+            url: ad.url, reason, score: sc.score });
+        }
+        continue;
+      }
+      let score = sc.score; let reserveHit = false;
+      if (f.viaArea && inGeo(geo.reserv, ad.municipalityCode) && !inGeo(geo.plus, ad.municipalityCode)) {
+        score = fmt(score - (Number(t.reservePenalty) || 0)); reserveHit = true;
+      }
+      const office = core.officeMode(ad, f.viaRemote);
+      const bonus = office ? core.remoteBonus(office.mode, t) : 0;
+      if (bonus) score = fmt(score + bonus);
+      const filtered = !t.remoteSearch && !f.viaArea; // utanför spårets orter visas inte
+      out.push(Object.assign({}, ad, {
+        score, hits: sc.hits, negHits: sc.negHits, reserve: reserveHit, remote: f.viaRemote, remoteBonus: bonus,
+        req: core.markReqs(ad.reqs.req, pos), mer: core.markReqs(ad.reqs.mer, pos),
+        office: office ? office.mode : '', officeDays: office ? office.days : null, filtered, track: t.id, kind: t.kind
+      }));
+    }
+    out.sort((a, b) => (b.score - a.score) || String(b.published).localeCompare(String(a.published)));
+    hidden.sort((x, y) => y.score - x.score);
+    return { ads: out, errors, requests: jobs.length, hidden, licenseHidden: hidden };
+  };
+
+  core.pruneSeen = (seen, nowMs, days, keepIds) => {
+    const cut = nowMs - days * 86400000; const out = {};
+    for (const id of Object.keys(seen)) if ((seen[id].ts || 0) >= cut || (keepIds && keepIds[id])) out[id] = seen[id];
+    return out;
+  };
+
+  // Det som sparas för stjärnmärkta och sökta annonser: bara det som visas på kortet.
+  // Länken bakom "Ansök via extern webbplats". Bara http och https.
+  core.safeUrl = (u) => { const x = String(u || '').trim(); return /^https?:\/\/[^\s]+$/i.test(x) ? x : ''; };
+  // Fyll i uppgifter som saknas i en sparad annons (stjärnmärkt eller sökt) när annonsen syns i en sökning.
+  core.fillSnap = (snap, ad) => {
+    if (!snap || !ad || snap.applyUrl || !ad.applyUrl) return false;
+    snap.applyUrl = ad.applyUrl; return true;
+  };
+  core.snapshot = (m) => ({
+    id: m.id, headline: m.headline, employer: m.employer, orgNr: m.orgNr || '', orgForm: m.orgForm || '', municipality: m.municipality,
+    published: m.published, deadline: m.deadline, url: m.url, applyUrl: m.applyUrl || '', hours: m.hours, license: m.license,
+    office: m.office, officeDays: m.officeDays, score: m.score,
+    hits: (m.hits || []).map((h) => (typeof h === 'string' ? h : h.term)),
+    negHits: (m.negHits || []).map((h) => (typeof h === 'string' ? h : h.term)),
+    reserve: !!m.reserve, remote: !!m.remote, track: m.track || 'ideell', kind: m.kind || 'normal', trackName: m.trackName || '',
+    req: m.req || [], mer: m.mer || []
+  });
+
+  // Sökta jobb per spår under en månad (YYYY-MM), för spår med mål.
+  core.goalStats = (applied, settings, month) => (settings.tracks || []).filter((t) => Number(t.goal) > 0).map((t) => ({
+    id: t.id, name: t.name, kind: t.kind, goal: Number(t.goal),
+    count: Object.values(applied).filter((a) => a.snap && a.snap.track === t.id && String(a.date).slice(0, 7) === month).length
+  }));
+
+  // Intressanta: 'deadline' = närmast sista ansökningsdag först, 'score' = högst poäng först. Den andra används vid lika.
+  core.sortFav = (list, mode) => {
+    const dl = (x) => (x.deadline ? String(x.deadline).slice(0, 10) : '9999-99-99');
+    const sc = (x) => (typeof x.score === 'number' ? x.score : -Infinity);
+    return list.slice().sort((a, b) => (mode === 'score'
+      ? (sc(b) - sc(a)) || dl(a).localeCompare(dl(b))
+      : dl(a).localeCompare(dl(b)) || (sc(b) - sc(a))));
+  };
+
+  core.csvEscape = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+
+  core.appliedRows = (applied) => Object.values(applied)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.ts || 0) - (a.ts || 0));
+
+  core.appliedCsv = (applied) => {
+    const head = ['Ansökningsdatum', 'Arbetsgivare', 'Organisationsnummer', 'Befattning', 'Ort', 'Omfattning', 'Sista ansökningsdag', 'Publicerad', 'Länk',
+      'Spår', 'Utanför dagpendlingsavstånd', 'Breddspår'];
+    const rows = core.appliedRows(applied).map((a) => {
+      const s = a.snap;
+      return [a.date, s.employer, s.orgNr || '', s.headline, s.municipality, s.hours || '',
+        String(s.deadline || '').slice(0, 10), String(s.published || '').slice(0, 10), s.url,
+        s.trackName || '', s.kind === 'utanfor' ? 'Ja' : 'Nej', s.kind === 'bredd' ? 'Ja' : 'Nej'];
+    });
+    return '﻿' + [head].concat(rows).map((r) => r.map(core.csvEscape).join(';')).join('\r\n') + '\r\n';
+  };
+
+  core.DEFAULTS = core.migrateV1(null);
+  {
+    const di = core.trackById(core.DEFAULTS, 'ideell'); di.orgForms = 'ideell'; di.employerMust = '';
+    const da = core.trackById(core.DEFAULTS, 'admin'); da.orgForms = 'ekonomisk\naktiebolag\nhandelsbolag\noffentlig\novrigt'; da.excludeEmployersOfTrack = '';
+  }
+  core.DEFAULTS.tracks.forEach((t) => { t.base = core.stripBase(t); });
+  // Tomma inställningar för en ny användare.
+  core.emptySettings = () => ({ v: 2, minScore: 1, maxPages: 3, profile: { license: '', ownCar: false }, tracks: [] });
+
+  // ---------- Import och export av spår (formatet "jobbmatchning-spår", version 1) ----------
+  const LIST_FIELDS = [
+    ['söktermer', 'apiTerms', 'Söktermer'], ['yrkesgrupper', 'occupationGroups', 'Yrkesgrupper'], ['dölj', 'hide', 'Dölj'],
+    ['undvik', 'avoid', 'Undvik'], ['anställningsformerAttDölja', 'employmentExclude', 'Anställningsformer att dölja'],
+    ['arbetsgivareMåste', 'employerMust', 'Arbetsgivaren ska innehålla'], ['arbetsgivareInte', 'employerExclude', 'Arbetsgivare som inte visas'],
+    ['uteslutYrkesområden', 'excludeFields', 'Uteslutna yrkesområden'], ['organisationsformer', 'orgForms', 'Organisationsformer']
+  ];
+  const ORG_IN = { 'ideell': 'ideell', 'ekonomisk förening': 'ekonomisk', 'aktiebolag': 'aktiebolag', 'handelsbolag': 'handelsbolag',
+    'offentlig': 'offentlig', 'övrigt': 'ovrigt' };
+  const ORG_OUT = { ideell: 'ideell', ekonomisk: 'ekonomisk förening', aktiebolag: 'aktiebolag', handelsbolag: 'handelsbolag', offentlig: 'offentlig', ovrigt: 'övrigt' };
+  const WORD_FIELDS = [['plusord', 'positive', 'Plusord'], ['minusord', 'negative', 'Minusord']];
+  const SCALARS = [
+    ['namn', 'name', 'Namn'], ['typ', 'kind', 'Typ'], ['distanssökning', 'remoteSearch', 'Distanssökning'],
+    ['reservavdrag', 'reservePenalty', 'Avdrag för reservort'], ['minstaVaraktighet', 'minDuration', 'Varaktighet'],
+    ['lägstaOmfattning', 'minScope', 'Lägsta omfattning'], ['mål', 'goal', 'Mål per månad'],
+    ['doljArbetsgivareFrånSpår', 'excludeEmployersOfTrack', 'Visa inte arbetsgivare från spåret']
+  ];
+  const KIND_IN = { 'vanligt': 'normal', 'normal': 'normal', 'utanför': 'utanfor', 'utanfor': 'utanfor', 'bredd': 'bredd', 'breddspår': 'bredd' };
+  const KIND_OUT = { normal: 'vanligt', utanfor: 'utanför', bredd: 'bredd' };
+  const DUR_IN = { '': '', 'alla': '', '3 månader': '3m', '6 månader': '6m', 'tills vidare': 'tillsvidare', '3m': '3m', '6m': '6m', 'tillsvidare': 'tillsvidare' };
+  const DUR_OUT = { '': '', '3m': '3 månader', '6m': '6 månader', 'tillsvidare': 'tills vidare' };
+  const ADD_FIELDS = new Set(['id', 'namn', 'plusord', 'minusord', 'dölj', 'undvik']);
+  const KNOWN = new Set(['id', 'orter', 'distansplus'].concat(LIST_FIELDS.map((f) => f[0]), WORD_FIELDS.map((f) => f[0]), SCALARS.map((f) => f[0])));
+  const wordsToObj = (txt) => { const o = {}; core.parseWords(txt).forEach(({ term, w }) => { o[term] = w; }); return o; };
+  const objToWords = (o) => Object.keys(o).map((k) => (Number(o[k]) === 1 ? k : k + ':' + Number(o[k]))).join('\n');
+
+  core.trackToExport = (t) => {
+    const o = { id: t.id, namn: t.name, typ: KIND_OUT[t.kind] || 'vanligt' };
+    LIST_FIELDS.forEach(([ext, int]) => { let l = core.parseLines(t[int]); if (int === 'orgForms') l = l.map((x) => ORG_OUT[x] || x); if (l.length) o[ext] = l; });
+    const pl = { plus: [], reserv: [], minus: [] }; (t.places || []).forEach((p) => { (pl[p.prio] || pl.plus).push(p.name); });
+    o.orter = pl;
+    o.distanssökning = !!t.remoteSearch;
+    o.reservavdrag = Number(t.reservePenalty) || 0;
+    WORD_FIELDS.forEach(([ext, int]) => { o[ext] = wordsToObj(t[int]); });
+    if (t.minDuration) o.minstaVaraktighet = DUR_OUT[t.minDuration];
+    if (Number(t.minScope)) o.lägstaOmfattning = Number(t.minScope);
+    if (Number(t.remoteBonusFull) || Number(t.remoteBonusPartial)) o.distansplus = { helt: Number(t.remoteBonusFull) || 0, delvis: Number(t.remoteBonusPartial) || 0 };
+    if (Number(t.goal)) o.mål = Number(t.goal);
+    if (t.excludeEmployersOfTrack) o.doljArbetsgivareFrånSpår = t.excludeEmployersOfTrack;
+    return o;
+  };
+  core.exportTracks = (settings) => ({
+    format: 'jobbmatchning-spår', version: 1,
+    profil: { körkort: (settings.profile && settings.profile.license) || '', egenBil: !!(settings.profile && settings.profile.ownCar) },
+    spår: settings.tracks.map(core.trackToExport)
+  });
+
+  // Läser in text i formatet. Returnerar { errors, warnings, profile, tracks }. Fel stoppar importen, varningar gör det inte.
+  core.parseImport = (text) => {
+    const errors = []; const warnings = [];
+    let raw = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+    const a = raw.indexOf('{'); const b = raw.lastIndexOf('}');
+    if (a > 0 || (b >= 0 && b < raw.length - 1)) raw = raw.slice(a, b + 1);
+    let o;
+    try { o = JSON.parse(raw); } catch (e) { return { errors: ['Texten är inte giltig JSON: ' + e.message], warnings, profile: null, tracks: [] }; }
+    if (!o || typeof o !== 'object') return { errors: ['Texten ska vara ett JSON-objekt.'], warnings, profile: null, tracks: [] };
+    if (o.format !== 'jobbmatchning-spår') errors.push('Fältet "format" ska vara "jobbmatchning-spår".');
+    if (!Array.isArray(o.spår) || !o.spår.length) errors.push('Fältet "spår" ska vara en lista med minst ett spår.');
+    let mode = '';
+    if (o.läge != null) { if (String(o.läge).trim().toLowerCase() === 'tillägg') mode = 'tillagg'; else errors.push('Okänt läge "' + o.läge + '". Det enda läget är "tillägg".'); }
+    if (mode && o.profil != null) errors.push('I läget tillägg kan profilen inte ändras.');
+    let profile = null;
+    if (o.profil != null) {
+      if (typeof o.profil !== 'object') errors.push('"profil" ska vara ett objekt.');
+      else {
+        profile = { license: String(o.profil.körkort || '').trim(), ownCar: o.profil.egenBil === true };
+        Object.keys(o.profil).forEach((k) => { if (!['körkort', 'egenBil'].includes(k)) errors.push('Profil: okänt fält "' + k + '".'); });
+      }
+    }
+    const tracks = [];
+    (Array.isArray(o.spår) ? o.spår : []).forEach((x, i) => {
+      const where = 'Spår ' + (i + 1) + (x && x.namn ? ' (' + x.namn + ')' : '') + ': ';
+      if (!x || typeof x !== 'object') { errors.push(where + 'ska vara ett objekt.'); return; }
+      Object.keys(x).forEach((k) => {
+        if (!KNOWN.has(k)) errors.push(where + 'okänt fält "' + k + '".');
+        else if (mode && !ADD_FIELDS.has(k)) errors.push(where + 'i läget tillägg kan bara plusord, minusord, dölj och undvik läggas till, inte "' + k + '".');
+      });
+      if (!x.namn || typeof x.namn !== 'string') errors.push(where + '"namn" saknas.');
+      const t = { name: String(x.namn || '').trim(), id: x.id ? String(x.id).trim() : '' };
+      const isList = (k) => x[k] == null || (Array.isArray(x[k]) && x[k].every((v) => typeof v === 'string'));
+      LIST_FIELDS.forEach(([ext, int]) => {
+        if (!isList(ext)) errors.push(where + '"' + ext + '" ska vara en lista med text.');
+        else if (x[ext] != null && int === 'orgForms') {
+          const bad = x[ext].filter((v) => !ORG_IN[String(v).trim().toLowerCase()]);
+          if (bad.length) errors.push(where + 'okänd organisationsform "' + bad.join('", "') + '" (ideell, ekonomisk förening, aktiebolag, handelsbolag, offentlig eller övrigt).');
+          else t[int] = x[ext].map((v) => ORG_IN[String(v).trim().toLowerCase()]).join('\n');
+        } else if (x[ext] != null) t[int] = x[ext].map((v) => v.trim()).filter(Boolean).join('\n');
+      });
+      WORD_FIELDS.forEach(([ext, int]) => {
+        const v = x[ext]; if (v == null) return;
+        if (typeof v !== 'object' || Array.isArray(v) || Object.values(v).some((n) => typeof n !== 'number' || !(n > 0))) {
+          errors.push(where + '"' + ext + '" ska skrivas som {"ord": vikt} med vikter större än 0.'); return;
+        }
+        t[int] = objToWords(v);
+      });
+      if (x.typ != null) { const k = KIND_IN[String(x.typ).toLowerCase()]; if (k) t.kind = k; else errors.push(where + 'okänd typ "' + x.typ + '" (vanligt, utanför eller bredd).'); }
+      if (x.distanssökning != null) { if (typeof x.distanssökning !== 'boolean') errors.push(where + '"distanssökning" ska vara true eller false.'); else t.remoteSearch = x.distanssökning; }
+      [['reservavdrag', 'reservePenalty'], ['lägstaOmfattning', 'minScope'], ['mål', 'goal']].forEach(([ext, int]) => {
+        if (x[ext] == null) return;
+        if (typeof x[ext] !== 'number' || x[ext] < 0) errors.push(where + '"' + ext + '" ska vara ett tal, 0 eller större.'); else t[int] = x[ext];
+      });
+      if (x.minstaVaraktighet != null) { const d = DUR_IN[String(x.minstaVaraktighet).toLowerCase()]; if (d != null) t.minDuration = d; else errors.push(where + 'okänd varaktighet "' + x.minstaVaraktighet + '" (3 månader, 6 månader eller tills vidare).'); }
+      if (x.distansplus != null) {
+        const dp = x.distansplus;
+        if (typeof dp !== 'object' || ['helt', 'delvis'].some((k) => dp[k] != null && (typeof dp[k] !== 'number' || dp[k] < 0))) errors.push(where + '"distansplus" ska vara {"helt": tal, "delvis": tal}, aldrig minus.');
+        else { if (dp.helt != null) t.remoteBonusFull = dp.helt; if (dp.delvis != null) t.remoteBonusPartial = dp.delvis; }
+      }
+      if (x.doljArbetsgivareFrånSpår != null) t.excludeEmployersOfTrack = String(x.doljArbetsgivareFrånSpår);
+      if (x.orter != null) {
+        const or = x.orter;
+        if (typeof or !== 'object' || Array.isArray(or)) errors.push(where + '"orter" ska vara {"plus": [...], "reserv": [...], "minus": [...]}.');
+        else {
+          t.places = [];
+          Object.keys(or).forEach((prio) => {
+            if (!['plus', 'reserv', 'minus'].includes(prio)) { errors.push(where + 'okänd ortgrupp "' + prio + '".'); return; }
+            if (!Array.isArray(or[prio])) { errors.push(where + '"orter.' + prio + '" ska vara en lista.'); return; }
+            or[prio].forEach((n) => {
+              const f = core.findPlace(n);
+              if (!f) warnings.push(where + 'okänd ort "' + n + '". Den sparas men söks inte förrän den rättas.');
+              t.places.push({ name: f ? f.name : String(n), prio });
+            });
+          });
+        }
+      }
+      core.parseLines(t.occupationGroups).forEach((g) => { if (!core.findGroup(g)) warnings.push(where + 'okänd yrkesgrupp "' + g + '".'); });
+      tracks.push(t);
+    });
+    return { errors, warnings, profile, tracks, mode };
+  };
+
+  // ---------- Jämförelse och sammanslagning ----------
+  const lkey = (x) => norm(x);
+  const listMap = (txt) => { const m = new Map(); core.parseLines(txt).forEach((l) => { if (!m.has(lkey(l))) m.set(lkey(l), l); }); return m; };
+  const wordMap = (txt) => { const m = new Map(); core.parseWords(txt).forEach((w) => { m.set(lkey(w.term), w); }); return m; };
+  const placeMap = (places) => { const m = new Map(); (places || []).forEach((p) => { const f = core.findPlace(p.name); m.set(f ? f.type + f.code : 'x' + lkey(p.name), p); }); return m; };
+  const wTxt = (w) => (w.w === 1 ? w.term : w.term + ':' + w.w);
+  const sval = (k, v) => (k === 'kind' ? core.KINDS[v] : k === 'minDuration' ? core.DURATIONS[v || ''] : typeof v === 'boolean' ? (v ? 'ja' : 'nej') : String(v === '' || v == null ? '–' : v));
+
+  // Skillnader från a till b, som en lista med rader för förhandsvisningen.
+  core.diffTrack = (a, b) => {
+    const out = [];
+    LIST_FIELDS.forEach(([, k, label]) => {
+      const A = listMap(a[k]); const B = listMap(b[k]);
+      const show = (v) => (k === 'orgForms' && core.ORGFORMS[v] ? core.ORGFORMS[v] : v);
+      B.forEach((v, key) => { if (!A.has(key)) out.push({ op: '+', label, text: show(v) }); });
+      A.forEach((v, key) => { if (!B.has(key)) out.push({ op: '−', label, text: show(v) }); });
+    });
+    WORD_FIELDS.forEach(([, k, label]) => {
+      const A = wordMap(a[k]); const B = wordMap(b[k]);
+      B.forEach((v, key) => { const x = A.get(key); if (!x) out.push({ op: '+', label, text: wTxt(v) }); else if (x.w !== v.w) out.push({ op: '~', label, text: v.term + ': ' + x.w + ' → ' + v.w }); });
+      A.forEach((v, key) => { if (!B.has(key)) out.push({ op: '−', label, text: wTxt(v) }); });
+    });
+    const PA = placeMap(a.places); const PB = placeMap(b.places);
+    PB.forEach((v, key) => { const x = PA.get(key); if (!x) out.push({ op: '+', label: 'Orter', text: v.name + ' (' + v.prio + ')' }); else if (x.prio !== v.prio) out.push({ op: '~', label: 'Orter', text: v.name + ': ' + x.prio + ' → ' + v.prio }); });
+    PA.forEach((v, key) => { if (!PB.has(key)) out.push({ op: '−', label: 'Orter', text: v.name + ' (' + v.prio + ')' }); });
+    SCALARS.concat([['', 'remoteBonusFull', 'Distansplus helt'], ['', 'remoteBonusPartial', 'Distansplus delvis']]).forEach(([, k, label]) => {
+      const x = a[k]; const y = b[k];
+      if (String(x == null ? '' : x) !== String(y == null ? '' : y)) out.push({ op: '~', label, text: sval(k, x) + ' → ' + sval(k, y) });
+    });
+    return out;
+  };
+
+  // mode: 'plus' (nya plus mina ändringar), 'bara' (bara de nya), 'behall' (behåll som det är).
+  // Returnerar { track, kept } där kept är dina ändringar som behölls när importen föreslog något annat.
+  core.mergeTrack = (current, incomingRaw, mode) => {
+    const inc = core.newTrack(Object.assign({}, incomingRaw, { id: current ? current.id : incomingRaw.id }));
+    if (!current) { inc.base = core.stripBase(inc); return { track: inc, kept: [] }; }
+    if (mode === 'behall') return { track: core.clone(current), kept: [] };
+    if (mode === 'bara') { inc.base = core.stripBase(inc); return { track: inc, kept: [] }; }
+    const base = current.base || core.stripBase(current);
+    // Fält som importen utelämnar räknas som oförändrade jämfört med senaste import.
+    const incFull = core.newTrack(Object.assign(core.stripBase(base), incomingRaw, { id: current.id }));
+    const res = core.clone(incFull); const kept = [];
+    LIST_FIELDS.forEach(([, k, label]) => {
+      const B = listMap(base[k]); const C = listMap(current[k]); const I = listMap(incomingRaw[k] != null ? incomingRaw[k] : base[k]);
+      const out = new Map(I);
+      C.forEach((v, key) => { if (!B.has(key)) { if (!out.has(key)) kept.push(label + ': ' + v + ' (ditt tillägg)'); out.set(key, v); } });
+      B.forEach((v, key) => { if (!C.has(key) && out.has(key)) { out.delete(key); kept.push(label + ': ' + v + ' (du har tagit bort det)'); } });
+      res[k] = [...out.values()].join('\n');
+    });
+    WORD_FIELDS.forEach(([, k, label]) => {
+      const B = wordMap(base[k]); const C = wordMap(current[k]); const I = wordMap(incomingRaw[k] != null ? incomingRaw[k] : base[k]);
+      const out = new Map(I);
+      C.forEach((v, key) => {
+        const b = B.get(key); const i = I.get(key);
+        if (!b) { if (!i) kept.push(label + ': ' + wTxt(v) + ' (ditt tillägg)'); else if (i.w !== v.w) kept.push(label + ': ' + v.term + ' – din vikt ' + v.w + ' behålls (importen föreslår ' + i.w + ')'); out.set(key, v); }
+        else if (b.w !== v.w) { if (i && i.w !== v.w) kept.push(label + ': ' + v.term + ' – din vikt ' + v.w + ' behålls (importen föreslår ' + i.w + ')'); out.set(key, v); }
+      });
+      B.forEach((v, key) => { if (!C.has(key) && out.has(key)) { out.delete(key); kept.push(label + ': ' + v.term + ' (du har tagit bort det)'); } });
+      res[k] = [...out.values()].map(wTxt).join('\n');
+    });
+    {
+      const B = placeMap(base.places); const C = placeMap(current.places); const I = placeMap(incomingRaw.places != null ? incomingRaw.places : base.places);
+      const out = new Map(I);
+      C.forEach((v, key) => {
+        const b = B.get(key); const i = I.get(key);
+        if (!b || b.prio !== v.prio) { if (!i || i.prio !== v.prio) kept.push('Orter: ' + v.name + ' (' + v.prio + ', din ändring' + (i ? ', importen föreslår ' + i.prio : '') + ')'); out.set(key, v); }
+      });
+      B.forEach((v, key) => { if (!C.has(key) && out.has(key)) { out.delete(key); kept.push('Orter: ' + v.name + ' (du har tagit bort den)'); } });
+      res.places = [...out.values()];
+    }
+    SCALARS.concat([['', 'remoteBonusFull', 'Distansplus helt'], ['', 'remoteBonusPartial', 'Distansplus delvis']]).forEach(([, k, label]) => {
+      if (String(current[k]) !== String(base[k])) {
+        if (String(res[k]) !== String(current[k])) kept.push(label + ': ' + sval(k, current[k]) + ' behålls (importen föreslår ' + sval(k, res[k]) + ')');
+        res[k] = current[k];
+      }
+    });
+    res.id = current.id; res.base = core.stripBase(incFull);
+    return { track: core.newTrack(res), kept };
+  };
+
+  // Läget tillägg: lägg till plusord, minusord, dölj och undvik. Inget tas bort och inget annat ändras.
+  // Ett befintligt ord med ny vikt får den nya vikten. Ändringen räknas som användarens egen (base ändras inte).
+  core.addToTrack = (current, inc) => {
+    const res = core.clone(current);
+    [['hide'], ['avoid']].forEach(([k]) => {
+      if (inc[k] == null) return;
+      const m = listMap(res[k]); core.parseLines(inc[k]).forEach((l) => { if (!m.has(lkey(l))) m.set(lkey(l), l); });
+      res[k] = [...m.values()].join('\n');
+    });
+    ['positive', 'negative'].forEach((k) => {
+      if (inc[k] == null) return;
+      const m = wordMap(res[k]); core.parseWords(inc[k]).forEach((w) => { const o = m.get(lkey(w.term)); m.set(lkey(w.term), o ? { term: o.term, w: w.w } : w); });
+      res[k] = [...m.values()].map(wTxt).join('\n');
+    });
+    return core.newTrack(res);
+  };
+
+  // Para ihop importerade spår med befintliga: först på id, sedan på namn.
+  core.planImport = (settings, parsed) => parsed.tracks.map((t, i) => {
+    const byId = t.id ? core.trackById(settings, t.id) : null;
+    const byName = byId ? null : settings.tracks.find((x) => norm(x.name) === norm(t.name));
+    const existing = byId || byName || null;
+    return { key: 'i' + i, incoming: t, existing };
+  });
+
+  // choices: { [key]: 'plus' | 'bara' | 'behall' }. Returnerar nya inställningar.
+  core.applyImport = (settings, parsed, choices, withProfile) => {
+    const out = core.clone(settings);
+    core.planImport(out, parsed).forEach((p) => {
+      if (parsed.mode === 'tillagg') { if (p.existing) out.tracks[out.tracks.indexOf(p.existing)] = core.addToTrack(p.existing, p.incoming); return; }
+      if (p.existing) {
+        const { track } = core.mergeTrack(p.existing, p.incoming, (choices && choices[p.key]) || 'plus');
+        out.tracks[out.tracks.indexOf(p.existing)] = track;
+      } else {
+        const ids = out.tracks.map((x) => x.id);
+        const id = p.incoming.id && !ids.includes(p.incoming.id) ? p.incoming.id : core.slug(p.incoming.name, ids);
+        out.tracks.push(core.mergeTrack(null, Object.assign({}, p.incoming, { id }), 'bara').track);
+      }
+    });
+    if (withProfile && parsed.profile) out.profile = Object.assign({}, out.profile, parsed.profile);
+    return out;
+  };
+
+
+
+  // ---------- Prompt för att skapa spår med AI (samma text som i README) ----------
+  core.PROMPT_BASE = "Du hjälper en arbetssökande att ställa in appen Jobbmatchning, som söker jobbannonser i Platsbanken. Appen använder inte AI. Din uppgift är att genom ett kort samtal ta fram inställningar (\"spår\") som användaren klistrar in i appen. Svara alltid på svenska.\n\n## Personuppgifter\nOm CV:t eller svaren innehåller personnummer, telefonnummer, e-post, adress eller namn på andra personer: upprepa dem aldrig, påpeka vänligt att de inte behövs och föreslå att användaren tar bort dem nästa gång. Du behöver bara erfarenheter, utbildning och kunskaper.\n\n## Så för du samtalet\n- Börja alltid med att be användaren klistra in sitt CV, om det inte redan finns i samtalet, oavsett läge. Användaren kan också beskriva sin erfarenhet med egna ord.\n- Ställ EN fråga i taget och vänta på svaret. Frågor som hör ihop får slås samman, till exempel \"Har du körkort, och i så fall tillgång till egen bil?\".\n- Ge förslag på svar i varje fråga, så att användaren ofta kan svara med ett ord.\n- Användaren kan alltid svara \"vet inte\". Välj då ett rimligt standardvärde och säg vilket.\n- Visa var i samtalet ni är, till exempel \"Fråga 3 av ungefär 10\".\n- Håll frågorna korta och vardagliga. Förklara inga tekniska detaljer om appen.\n- Om du inte kan föra ett samtal i flera steg: ställ alla frågor i ett enda meddelande, numrerade, och vänta på svaren.\n\n## Läget står längst ned\nLängst ned i den här texten står vilket läge som gäller: SKAPA SPÅR, LÄGG TILL ETT SPÅR eller FÖRESLÅ BREDDSPÅR. Följ det läget.\n\n### Läge SKAPA SPÅR\nNär du har CV:t, gå igenom:\n1. Grunden (en fråga i taget):\n   - Var bor du, och hur långt kan du pendla varje dag? (Till exempel \"Linköping, högst 45 minuter\".)\n   - Finns det orter utanför dagpendlingsavstånd där du kan tänka dig jobb om det mest går att jobba på distans?\n   - Har du körkort, och i så fall vilka behörigheter och tillgång till egen bil?\n   - Hur viktigt är det att kunna jobba hemifrån: viktigt, trevligt eller oviktigt?\n   - Har du krav från Arbetsförmedlingen eller a-kassan, till exempel ett antal ansökningar per månad utanför dagpendlingsavstånd eller utanför ditt vanliga yrke?\n2. Förslag på spår: utifrån CV:t, föreslå 2–4 spår med en mening om varför för varje (till exempel \"IT-förvaltning, eftersom du har varit beställare av ett medlemssystem i många år\"). Fråga om något ska läggas till, tas bort eller ändras, och om något spår ska ha en variant utanför dagpendlingsavstånd.\n3. Detaljer per spår: fråga bara om sådant som kan skilja mellan spåren: behovsanställning, deltid, kortare anställningar och sådant att undvika helt (till exempel tunga lyft eller nattarbete). Hoppa över om svaren är desamma för alla spår.\n4. Sammanfattning: visa spåren i klartext (namn, orter, söktermer och de viktigaste plusorden) och fråga om allt ser rätt ut.\n5. Resultat: skriv texten för appen enligt formatet nedan.\n\n### Läge LÄGG TILL ETT SPÅR\nAnvändarens nuvarande spår och profil står längst ned. Fråga inte om det som redan står där (bostadsort, körkort och liknande går att läsa ut av orterna och profilen). När du har CV:t: fråga om användaren redan vet vilket spår som ska läggas till, eller vill ha förslag. Vill användaren ha förslag, föreslå 1–3 spår utifrån CV:t som inte redan finns, med en mening om varför. Ställ sedan de frågor som behövs för det valda spåret, visa en sammanfattning och skriv resultatet. Ta bara med det nya spåret i resultatet, inte de befintliga. Ge det ett id som inte redan används. Om användaren i stället vill ändra ett befintligt spår: använd samma id, så slås ändringen ihop med det befintliga.\n\n### Läge FÖRESLÅ BREDDSPÅR\nBreddspår är jobb utanför användarens vanliga yrken, till exempel för att Arbetsförmedlingen kräver att man söker brett. Användarens nuvarande spår och profil står längst ned.\n1. När du har CV:t: fråga om användaren redan har yrken i tankarna (till exempel butik eller restaurang).\n2. Fråga om användaren vill ha fler förslag utifrån CV:t. Föreslå i så fall 2–4 närliggande yrken där erfarenheten går att föra över, med en mening om varför.\n3. Fråga för varje breddspår om behovsanställning, deltid, kvällar och helger går bra. Svaren är ofta andra än för huvudspåren.\n4. Fråga om breddspåren ska ha ett mål per månad.\n5. Visa en sammanfattning och skriv resultatet med bara breddspåren. Breddspår har \"typ\": \"bredd\" och söker i första hand på yrkesgrupper.\n\n## Regler för spåren\n- **namn**: kort och tydligt, till exempel \"IT-jobb\" eller \"IT, utanför dagpendling\". **id**: kort, små bokstäver och bindestreck, till exempel \"it\" eller \"it-utanfor\".\n- **typ**: \"vanligt\", \"utanför\" (orter utanför dagpendlingsavstånd, ett eget spår) eller \"bredd\".\n- **söktermer**: 3–10 korta ord eller titlar som skickas till Platsbanken, främst svenska yrkestitlar, gärna också engelska titlar som används i annonser (till exempel \"project manager\").\n- **yrkesgrupper**: välj BARA exakta namn ur listan \"Yrkesgrupper\" längst ned. Hittar du inget som passar, utelämna fältet.\n- **orter**: skriv kommunnamn (till exempel \"Linköping\") eller län (till exempel \"Östergötlands län\").\n  - \"plus\": hemkommunen och orter som är lätta att pendla till.\n  - \"reserv\": orter inom dagpendlingsavstånd som är krångligare att nå. De rankas lägre.\n  - \"minus\": behövs sällan. Bara om distanssökningen ska utesluta en viss ort.\n  - Orter utanför dagpendlingsavstånd läggs i ett eget spår med \"typ\": \"utanför\", med orterna som \"plus\" eller \"reserv\".\n- **distanssökning**: true bara om användaren vill hitta distansjobb i hela Sverige i det spåret. Annars false.\n- **plusord**: 10–30 ord som gör en annons mer intressant, med vikt 1–3. Vikt 3 för de titlar användaren helst vill ha, 2 för viktiga kunskaper, 1 för sådant som är bra att ha. Hämta orden från CV:t. Varje spår, även breddspår, ska ha sina vanligaste yrkestitlar som plusord med vikt 3 (till exempel \"butikssäljare\": 3, \"butiksmedarbetare\": 3), annars hamnar annonserna under appens poänggräns.\n- **minusord**: ord för roller användaren inte vill ha eller saknar kompetens för, med vikt 1–3. Vikt 3 för titlar som är fel jobb (till exempel \"utvecklare\" för den som inte är utvecklare). Använd aldrig minusord för distans eller kontorsnärvaro.\n- **dölj**: ord i rubrik eller arbetsgivare som alltid ska döljas. Standard: [\"praktik\", \"feriearbete\", \"feriejobb\"].\n- **undvik**: sådant användaren helt vill undvika och som bara syns i annonstexten, till exempel \"tunga lyft\" eller \"nattarbete\". Använd specifika uttryck, aldrig korta ord som \"natt\" eller \"lyft\", som träffar för brett.\n- **anställningsformerAttDölja**: till exempel [\"Behovsanställning\"] eller [\"Tidsbegränsad anställning\"], om användaren inte vill ha sådana.\n- **minstaVaraktighet**: \"3 månader\", \"6 månader\" eller \"tills vidare\". Utelämna om allt går bra.\n- **lägstaOmfattning**: lägsta tjänstgöringsgrad i procent, till exempel 75. Utelämna om deltid går bra.\n- **distansplus**: pluspoäng för distansarbete, aldrig minus. Om distans är viktigt: {\"helt\": 4, \"delvis\": 2} i vanliga spår och {\"helt\": 6, \"delvis\": 3} i spår utanför dagpendlingsavstånd. Om det är trevligt: hälften så mycket. Om det är oviktigt: utelämna, utom i spår utanför dagpendlingsavstånd där det alltid ska finnas.\n- **mål**: antal sökta jobb per månad i spåret, om användaren har ett krav. Lägg målet på det spår kravet gäller (till exempel spåret utanför dagpendlingsavstånd).\n- **organisationsformer**: om spåret gäller en viss sorts arbetsgivare, till exempel [\"ideell\"] för ideella föreningar och stiftelser, [\"offentlig\"] för kommuner, regioner och staten (där även Svenska kyrkans församlingar ingår), eller [\"aktiebolag\"]. Möjliga värden: \"ideell\", \"ekonomisk förening\", \"aktiebolag\", \"handelsbolag\", \"offentlig\", \"övrigt\". Utelämna om alla arbetsgivare går bra. Appen avgör formen med arbetsgivarens organisationsnummer.\n- **arbetsgivareMåste**: sällan behövd. Ord i arbetsgivarens namn som gör att annonsen visas även om organisationsformen inte stämmer.\n- **profil**: \"körkort\" är behörigheterna, till exempel \"B\" eller \"B, BE\", och tom text om användaren saknar körkort. \"egenBil\": true eller false.\n\n## Formatet för resultatet\nSkriv resultatet som ett enda kodblock med JSON och inget annat i kodblocket. Ingen kommentar i JSON. Efter kodblocket skriver du en enda mening: \"Kopiera texten i rutan och klistra in den i appen under Inställningar → Importera spår.\"\n\n```json\n{\n  \"format\": \"jobbmatchning-spår\",\n  \"version\": 1,\n  \"profil\": { \"körkort\": \"B\", \"egenBil\": false },\n  \"spår\": [\n    {\n      \"id\": \"it\",\n      \"namn\": \"IT-jobb\",\n      \"typ\": \"vanligt\",\n      \"söktermer\": [\"systemförvaltare\", \"produktägare\"],\n      \"yrkesgrupper\": [\"Systemförvaltare m.fl.\"],\n      \"orter\": { \"plus\": [\"Linköping\"], \"reserv\": [\"Norrköping\", \"Mjölby\"], \"minus\": [] },\n      \"distanssökning\": false,\n      \"plusord\": { \"systemförvaltare\": 3, \"kravställning\": 2, \"GDPR\": 1 },\n      \"minusord\": { \"utvecklare\": 3, \"servicedesk\": 1 },\n      \"dölj\": [\"praktik\", \"feriearbete\", \"feriejobb\"],\n      \"undvik\": [],\n      \"distansplus\": { \"helt\": 4, \"delvis\": 2 }\n    }\n  ]\n}\n```\n\nAnvänd bara fälten som beskrivs ovan, med exakt de namnen. Fält som inte behövs kan utelämnas, utom \"namn\".";
+  core.PROMPT_MODES = { skapa: 'SKAPA SPÅR', lagg: 'LÄGG TILL ETT SPÅR', bredd: 'FÖRESLÅ BREDDSPÅR' };
+  core.buildPrompt = (mode, settings) => {
+    const m = core.PROMPT_MODES[mode] ? mode : 'skapa';
+    let t = core.PROMPT_BASE + '\n\n## Yrkesgrupper\n' + core.YRKESGRUPPER.map((y) => y[2]).sort((a, b) => a.localeCompare(b, 'sv')).join('\n');
+    if (m !== 'skapa') {
+      t += '\n\n## Användarens nuvarande spår och profil\n```json\n' + JSON.stringify(core.exportTracks(settings), null, 2) + '\n```';
+    }
+    return t + '\n\n## Läge\n' + core.PROMPT_MODES[m] + '\n\nBörja samtalet nu.';
+  };
+
+
+  // ---------- Bedöm en annons med AI (samma text som i README) ----------
+  core.AD_API = 'https://jobsearch.api.jobtechdev.se/ad/';
+  core.MATCH_PROMPT_BASE = "Du hjälper en arbetssökande att bedöma en jobbannons mot sitt CV och, om användaren vill söka, att anpassa CV:t och svara på ansökans frågor. Svara alltid på svenska. Annonsen och användarens önskemål enligt appen står längst ned.\n\n## Ditt underlag\n- Om du har tillgång till ett repo med användarens CV (till exempel i Claude Code): läs CLAUDE.md och FAKTA.md där och följ dem. FAKTA.md är då källan till sanning om användarens erfarenhet.\n- Annars: be användaren klistra in sitt CV, om det inte redan finns i samtalet. Påminn om att namn, personnummer, adress, telefonnummer och e-post kan tas bort först.\n\n## Sanningsregler\n- Påstå aldrig mer än CV:t och användarens svar ger stöd för. Hitta inte på erfarenheter, siffror, titlar, utbildningar eller resultat.\n- Skilj på det som står i CV:t och det användaren berättar nu. När användaren ger en ny uppgift: säg att den är ny och föreslå att den sparas (i FAKTA.md om repot finns).\n- Om annonsen kräver något användaren saknar: säg det rakt ut, och föreslå inga formuleringar som döljer det.\n\n## Så för du samtalet\n1. Svara kort först: passar annonsen? Ja, delvis eller nej, och varför i två eller tre meningar.\n   - Om annonsen innehåller något som användaren vill undvika enligt avsnittet *Dina önskemål enligt appen* (undvik, dölj, minusord eller filter): varna redan här och citera stället i annonsen. Användaren kan ha valt annonsen ändå. Skilj på nekande formuleringar som \"inget nattarbete\" och sådant som ingår, som \"nattarbete förekommer\".\n2. Jämför annonsens krav och meriterande med CV:t i en tabell: krav, uppfyllt (✅ ja, ◐ delvis, ❌ nej) och var det syns i CV:t.\n3. Ställ frågor om luckorna och det som är oklart, EN fråga i taget, med förslag på svar. Frågorna ska skärpa bedömningen, till exempel om erfarenhet som inte står i CV:t.\n4. Ge ett råd, sök eller sök inte, med en kort motivering. Fråga sedan vad användaren vill göra.\n5. Om användaren vill söka:\n   - Föreslå ändringar i CV:t som text (profil, punkter och ordning), gärna med annonsens egna ord där de stämmer. Ett CV ska vara högst två sidor.\n   - Fråga om ansökan ska ha ett personligt brev eller har egna frågor. Hjälp med ett svar i taget. Ge tre olika versioner när användaren ber om förslag.\n   - Skapa inga filer förrän användaren ber om det (i repot: när användaren säger \"bygg\").\n6. När bedömningen är klar, oavsett om användaren söker eller inte: föreslå tillägg i spåret, så att appen rankar liknande annonser bättre nästa gång. Föreslå bara sådant som samtalet ger stöd för, med en kort motivering för varje ord.\n   - plusord: ord som gör liknande annonser mer intressanta, med vikt 1–3.\n   - minusord: ord för det som inte passar, med vikt 1–3. Ett ord som redan finns får den vikt du anger, så ange bara befintliga ord om vikten ska ändras.\n   - undvik: sådant användaren helt vill undvika och som syns i annonstexten. Använd specifika uttryck, aldrig korta ord som \"natt\" eller \"lyft\", som träffar för brett.\n   - dölj: bara specifika uttryck i rubrik eller arbetsgivare som aldrig är aktuella. Var försiktig: dölj tar bort annonsen helt, även bra annonser som råkar innehålla uttrycket.\n   - Föreslå inte ord som redan finns i *Dina önskemål enligt appen*. Om inget behöver läggas till: säg det.\n   Fråga om användaren vill ha tilläggen. Om ja: skriv ett enda kodblock med JSON och inget annat i kodblocket, med bara de nya orden. Använd spårets id och namn ur *Dina önskemål enligt appen*, och utelämna fält utan nya ord. Skriv sedan: \"Kopiera texten och klistra in den i appen under Inställningar → Importera spår.\"\n\n```json\n{\n  \"format\": \"jobbmatchning-spår\",\n  \"version\": 1,\n  \"läge\": \"tillägg\",\n  \"spår\": [\n    {\n      \"id\": \"spårets id\",\n      \"namn\": \"spårets namn\",\n      \"plusord\": { \"nytt ord\": 2 },\n      \"minusord\": { \"nytt ord\": 3 },\n      \"undvik\": [\"nytt uttryck\"],\n      \"dölj\": [\"nytt uttryck\"]\n    }\n  ]\n}\n```";
+  // info: { headline, employer, orgNr, orgForm, municipality, hours, deadline, published, url, req, mer, text }.
+  // text = null när annonsen inte längre finns i Platsbanken.
+  core.buildMatchPrompt = (info) => {
+    const d = (x) => (x ? String(x).slice(0, 10) : '');
+    const items = (l) => (l || []).map((x) => (typeof x === 'string' ? x : x.text)).filter(Boolean);
+    const rows = [
+      ['Rubrik', info.headline], ['Arbetsgivare', info.employer],
+      ['Organisationsnummer', info.orgNr ? info.orgNr + (info.orgForm && core.ORGFORMS[info.orgForm] ? ' (' + core.ORGFORMS[info.orgForm].replace(/ \(.*\)$/, '') + ')' : '') : ''],
+      ['Ort', info.municipality], ['Omfattning', info.hours], ['Publicerad', d(info.published)],
+      ['Sista ansökningsdag', d(info.deadline)], ['Länk', info.url], ['Ansök via extern webbplats', info.applyUrl]
+    ].filter((r) => r[1]).map((r) => '- ' + r[0] + ': ' + r[1]);
+    let t = core.MATCH_PROMPT_BASE + '\n\n## Annonsen\n' + rows.join('\n');
+    const req = items(info.req); const mer = items(info.mer);
+    if (req.length) t += '\n\nKrav enligt appen:\n' + req.map((x) => '- ' + x).join('\n');
+    if (mer.length) t += '\n\nMeriterande enligt appen:\n' + mer.map((x) => '- ' + x).join('\n');
+    if (info.prefs && info.prefs.length) t += '\n\n## Dina önskemål enligt appen\n' + info.prefs.map((x) => '- ' + x).join('\n');
+    if (info.text) t += '\n\n## Annonstext\n' + String(info.text).trim();
+    else t += '\n\n## Annonstext\nAnnonstexten kunde inte hämtas, troligen för att annonsen har tagits bort ur Platsbanken. Bedöm utifrån uppgifterna ovan, och be användaren klistra in annonstexten om den finns sparad.';
+    return t + '\n\nBörja samtalet nu.';
+  };
+  // Spåret, poängen, profilen och det användaren vill undvika. Söktermer och yrkesgrupper tas inte med.
+  // m: kortet (score, hits, negHits, reserve, remote).
+  core.matchPrefs = (track, profile, m) => {
+    const out = []; m = m || {};
+    const terms = (txt) => core.parseWords(txt).map((w) => w.term);
+    const add = (label, list) => { if (list && list.length) out.push(label + ': ' + list.join(', ')); };
+    if (track) out.push('Spår: ' + track.name + ' (' + (core.KINDS[track.kind] || core.KINDS.normal).toLowerCase() + '), id "' + track.id + '"');
+    if (typeof m.score === 'number') out.push('Appens poäng: ' + m.score);
+    add('Plusord som träffade', m.hits && m.hits.map((h) => (typeof h === 'string' ? h : h.term)));
+    add('Minusord som träffade', m.negHits && m.negHits.map((h) => (typeof h === 'string' ? h : h.term)));
+    if (m.reserve) out.push('Orten är en reservort i spåret.');
+    if (profile) out.push('Körkort: ' + (profile.license ? profile.license : 'inget') + '. Egen bil: ' + (profile.ownCar ? 'ja' : 'nej') + '.');
+    if (track) {
+      const wl = (txt) => core.parseWords(txt).map((w) => w.term + ' (' + w.w + ')');
+      add('Plusord med vikt', wl(track.positive)); add('Minusord med vikt', wl(track.negative));
+      add('Undvik', terms(track.avoid)); add('Dölj', terms(track.hide));
+      add('Anställningsformer att dölja', core.parseLines(track.employmentExclude));
+      if (track.minDuration && core.DURATIONS[track.minDuration]) out.push('Varaktighet: ' + core.DURATIONS[track.minDuration].toLowerCase());
+      if (Number(track.minScope)) out.push('Lägsta omfattning: ' + Number(track.minScope) + ' %');
+      add('Organisationsformer som söks', core.parseLines(track.orgForms).filter((x) => core.ORGFORMS[x]).map((x) => core.ORGFORMS[x].replace(/ \(.*\)$/, '').toLowerCase()));
+      add('Arbetsgivaren ska innehålla', terms(track.employerMust)); add('Arbetsgivare som inte visas', terms(track.employerExclude));
+      add('Uteslutna yrkesområden', core.parseLines(track.excludeFields));
+    }
+    return out;
+  };
+  // Kort version för CV-sessionen (en AI-session med tillgång till CV:t): id och önskemål. Sessionen hämtar annonsen själv.
+  core.buildShortMatch = (info) => {
+    const rows = [['Rubrik', info.headline], ['Arbetsgivare', info.employer], ['Länk', info.url], ['Ansök via extern webbplats', info.applyUrl]]
+      .filter((r) => r[1]).map((r) => '- ' + r[0] + ': ' + r[1]);
+    let t = 'Bedöm annons ' + info.id + ' från Platsbanken enligt CLAUDE.md.\n\n## Annonsen\n' + rows.join('\n');
+    if (!info.text) t += '\n\nAppen kunde inte hämta annonsen. Den kan vara borttagen ur Platsbanken.';
+    if (info.prefs && info.prefs.length) t += '\n\n## Dina önskemål enligt appen\n' + info.prefs.map((x) => '- ' + x).join('\n');
+    return t;
+  };
+  core.matchInfo = (ad) => ({ id: ad.id, headline: ad.headline, employer: ad.employer, orgNr: ad.orgNr, orgForm: ad.orgForm, municipality: ad.municipality,
+    hours: ad.hours, deadline: ad.deadline, published: ad.published, url: ad.url, applyUrl: ad.applyUrl || '',
+    req: ad.req || (ad.reqs && ad.reqs.req) || [], mer: ad.mer || (ad.reqs && ad.reqs.mer) || [], text: ad.text || null, prefs: ad.prefs || [] });
+
+  root.JobCore = core;
+  if (typeof module !== 'undefined') module.exports = core;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<!-- ===== Gränssnitt ===== -->
+<script>
+(function () {
+  'use strict';
+  const core = window.JobCore;
+  const KEY = 'jobbmatchning.v1';
+  const $ = (id) => document.getElementById(id);
+
+  let store = load();
+  let view = store.settings.tracks[0] ? store.settings.tracks[0].id : 'welcome';
+  let track = view;                // senast valda spårets id
+  const sub = {};
+  let showFiltered = false;
+  let results = {};
+  const keepVisible = new Set();  // öppnade annonser som ligger kvar tills nästa sökning
+  let busy = false;
+
+  function load() {
+    const blank = { settings: core.emptySettings(), seen: {}, lastSearch: {}, fav: {}, applied: {}, prefs: {} };
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const o = JSON.parse(raw);
+        return { settings: core.loadSettings(o.settings), seen: o.seen || {}, lastSearch: o.lastSearch || {},
+          fav: o.fav || {}, applied: o.applied || {}, prefs: o.prefs || {} };
+      }
+    } catch (e) { /* ignorera */ }
+    return blank;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(store)); }
+    catch (e) { setError('Kunde inte spara i webbläsaren (privat läge?). Använd Exportera för att behålla dina uppgifter.'); }
+  }
+  function setStatus(t) { $('status').textContent = t || ''; }
+  function setError(t) { $('error').textContent = t || ''; }
+  const tracks = () => store.settings.tracks;
+  const cur = () => core.trackById(store.settings, track);
+  const isTrack = (v) => tracks().some((t) => t.id === v);
+
+  function today() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fmtDate(s) {
+    if (!s) return '';
+    const d = new Date(String(s).length === 10 ? s + 'T12:00:00' : s); if (isNaN(d)) return s;
+    return d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // Arbetsgivare med organisationsnummer som länk till Allabolag.
+  function metaLine(m, rest) {
+    const d = el('div', 'meta');
+    d.appendChild(document.createTextNode(m.employer || ''));
+    if (m.orgNr) {
+      d.appendChild(document.createTextNode(' · '));
+      const a = el('a', 'orgnr', 'Org.nr ' + m.orgNr); a.href = core.allabolagUrl(m.orgNr); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.title = 'Visa arbetsgivaren på Allabolag'; d.appendChild(a);
+      if (m.orgForm && core.ORGFORMS[m.orgForm]) d.appendChild(document.createTextNode(' · ' + core.ORGFORMS[m.orgForm].replace(/ \(.*\)$/, '')));
+    }
+    const r = rest.filter(Boolean).join(' · ');
+    if (r) d.appendChild(document.createTextNode((m.employer || m.orgNr ? ' · ' : '') + r));
+    return d;
+  }
+  function pts(n) { return n == null ? '' : ' ' + (n >= 0 ? '+' : '−') + Math.abs(n); }
+
+  // ---------- Kortmodeller ----------
+  function liveModel(ad) {
+    const s = store.seen[ad.id];
+    return Object.assign({}, ad, { state: core.classify(ad, store.seen), live: true, read: !!(s && s.read) });
+  }
+  function snapModel(snap, extra) {
+    return Object.assign({}, snap, {
+      hits: (snap.hits || []).map((term) => ({ term, pts: null })),
+      negHits: (snap.negHits || []).map((term) => ({ term, pts: null })),
+      state: 'sedd', live: false
+    }, extra || {});
+  }
+  function favModel(f) {
+    const s = store.seen[f.snap.id];
+    return snapModel(f.snap, { hash: f.hash, changed: !!f.changed, read: !!(s && s.read) });
+  }
+  function snap(m) {
+    const t = core.trackById(store.settings, m.track);
+    return core.snapshot(Object.assign({}, m, { trackName: m.trackName || (t ? t.name : ''), kind: m.kind || (t ? t.kind : 'normal') }));
+  }
+
+  function markSeen(m, extra) {
+    const prev = store.seen[m.id] || {};
+    const hash = m.hash || prev.hash || '';
+    store.seen[m.id] = Object.assign({}, prev, { hash, ts: Date.now() }, extra || {});
+  }
+
+  function toggleFav(m) {
+    if (store.fav[m.id]) { delete store.fav[m.id]; }
+    else {
+      store.fav[m.id] = { snap: snap(m), hash: m.hash || (store.seen[m.id] && store.seen[m.id].hash) || '', ts: Date.now(), changed: false };
+      if (m.hash) markSeen(m);
+    }
+    save(); render();
+  }
+  function applyJob(m) {
+    store.applied[m.id] = { snap: snap(m), date: today(), ts: Date.now(),
+      hash: m.hash || (store.seen[m.id] && store.seen[m.id].hash) || '' };
+    markSeen(m, { read: true }); keepVisible.delete(m.id);
+    save(); render();
+    setStatus('Markerad som sökt ' + fmtDate(today()) + '. Du hittar den under Sökta jobb.');
+  }
+  function undoApply(id) {
+    delete store.applied[id]; save(); render();
+    setStatus('Markeringen som sökt är ångrad.');
+  }
+
+  // ---------- Kort ----------
+  function card(m, ctx) {
+    const isSeenView = ctx === 'seen';
+    const c = el('div', 'card' + (isSeenView ? ' seen' : ''));
+    const row = el('div', 'row'); const g = el('div', 'grow');
+    const t = el('p', 'title', m.headline || '(utan rubrik)');
+    if (ctx === 'new' && !m.read && m.state === 'ny') t.appendChild(el('span', 'tag ny', 'Ny'));
+    if (m.state === 'ändrad' || m.changed) t.appendChild(el('span', 'tag ändrad', 'Ändrad'));
+    if (m.read && ctx === 'new') t.appendChild(el('span', 'tag läst', 'Läst'));
+    g.appendChild(t);
+    const place = m.remote && !m.municipality ? 'Distans' : (m.municipality + (m.remote ? ' / distans' : ''));
+    g.appendChild(metaLine(m, [place, m.hours,
+      m.published ? 'Publicerad ' + fmtDate(m.published) : '',
+      m.deadline ? 'Sista ansökan ' + fmtDate(m.deadline) : '']));
+    row.appendChild(g);
+    if (m.score != null) row.appendChild(el('span', 'score', m.score + ' p'));
+    c.appendChild(row);
+
+    const ch = el('div', 'chips');
+    if (m.license === 'krävs') ch.appendChild(el('span', 'chip lic-req', 'Körkort krävs'));
+    else if (m.license === 'meriterande') ch.appendChild(el('span', 'chip lic-soft', 'Körkort meriterande'));
+    else if (m.license === 'nämns') ch.appendChild(el('span', 'chip lic-soft', 'Körkort nämns'));
+    if (m.office) {
+      const cls = { 'distans': 'ok', 'kontor>1': 'warn', 'kontor≤1': 'ok', 'hybrid': 'ok', 'plats': 'unk', 'oklart': 'unk' }[m.office] || 'unk';
+      ch.appendChild(el('span', 'chip ' + cls, core.officeLabel(m.office, m.officeDays) + (m.remoteBonus ? pts(m.remoteBonus) : '')));
+    }
+    if (m.deadline) {
+      const left = core.daysLeft(m.deadline, today());
+      if (left < 0) ch.appendChild(el('span', 'chip old', 'Sista ansökningsdag passerad'));
+      else if (left <= 7) ch.appendChild(el('span', 'chip warn',
+        left === 0 ? 'Sista ansökan idag' : left === 1 ? 'Sista ansökan imorgon' : 'Sista ansökan om ' + left + ' dagar'));
+    }
+    (m.hits || []).slice(0, 12).forEach((h) => ch.appendChild(el('span', 'chip', h.term + pts(h.pts))));
+    (m.negHits || []).forEach((h) => ch.appendChild(el('span', 'chip neg', '− ' + h.term + pts(h.pts))));
+    if (m.reserve) ch.appendChild(el('span', 'chip neg', '− reservort'));
+    if (ch.childNodes.length) c.appendChild(ch);
+    const rq = reqBlock(m); if (rq) c.appendChild(rq);
+
+    const act = el('div', 'actions');
+    act.appendChild(openLink(m));
+    if (m.applyUrl) act.appendChild(applyLink(m.applyUrl));
+    const star = el('button', 'ghost small' + (store.fav[m.id] ? ' on' : ''), store.fav[m.id] ? '★ Intressant' : '☆ Intressant');
+    star.title = store.fav[m.id] ? 'Ta bort stjärnan' : 'Markera som intressant';
+    star.onclick = () => toggleFav(m);
+    act.appendChild(star);
+    const ap = el('button', 'ghost small', 'Markera som sökt'); ap.onclick = () => applyJob(m);
+    act.appendChild(ap);
+    if (ctx === 'fav') { const ai = el('button', 'ghost small match-ai', 'Bedöm med AI'); ai.onclick = () => openMatchPanel(m); act.appendChild(ai); }
+    if (ctx === 'new' && m.live) {
+      const d = el('button', 'ghost small', 'Dölj');
+      d.onclick = () => { markSeen(m, { hidden: true }); keepVisible.delete(m.id); save(); render(); };
+      act.appendChild(d);
+    }
+    c.appendChild(act);
+    return c;
+  }
+
+  // Krav och meriterande: högst 4 respektive 3 syns, resten fälls ut.
+  function reqBlock(m) {
+    const req = m.req || []; const mer = m.mer || [];
+    if (!req.length && !mer.length) return null;
+    const box = el('div', 'reqs');
+    const line = (label, list, n) => {
+      const r = el('div', 'req-line'); r.appendChild(el('span', 'req-label', label));
+      list.forEach((x, i) => {
+        const txt = x.text.length > 70 ? x.text.slice(0, 68) + '…' : x.text;
+        const s = el('span', 'chip req' + (x.ok ? ' ok' : '') + (i >= n ? ' extra' : ''), (x.ok ? '✓ ' : '') + txt);
+        s.title = x.text + (x.ok ? ' (matchar dina sökord)' : '');
+        r.appendChild(s);
+      });
+      box.appendChild(r);
+    };
+    if (req.length) line('Krav', req, 4);
+    if (mer.length) line('Meriterande', mer, 3);
+    const more = Math.max(0, req.length - 4) + Math.max(0, mer.length - 3);
+    if (more) {
+      const b = el('button', 'linkbtn', 'Visa fler (' + more + ')');
+      b.onclick = () => { const on = box.classList.toggle('all'); b.textContent = on ? 'Visa färre' : 'Visa fler (' + more + ')'; };
+      box.appendChild(b);
+    }
+    return box;
+  }
+
+  function applyLink(url) {
+    const a = el('a', 'apply-ext', 'Ansök via extern webbplats'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.title = 'Arbetsgivarens ansökningssida. Fungerar även när Platsbanken är nere.';
+    return a;
+  }
+  function openLink(m) {
+    const open = el('a', 'open', 'Öppna annons'); open.href = m.url; open.target = '_blank'; open.rel = 'noopener noreferrer';
+    open.onclick = () => {
+      if (m.live) { markSeen(m, { read: true }); keepVisible.add(m.id); }
+      else { const s = store.seen[m.id]; if (s) s.read = true; }
+      if (store.fav[m.id]) store.fav[m.id].changed = false;
+      save(); setTimeout(render, 50);
+    };
+    return open;
+  }
+
+  function appliedCard(a) {
+    const m = a.snap;
+    const c = el('div', 'card');
+    const row = el('div', 'row'); const g = el('div', 'grow');
+    g.appendChild(el('p', 'title', m.headline || '(utan rubrik)'));
+    g.appendChild(metaLine(m, [m.municipality, m.hours, m.trackName,
+      m.kind === 'utanfor' ? 'Utanför dagpendlingsavstånd' : m.kind === 'bredd' ? 'Breddspår' : '',
+      m.deadline ? 'Sista ansökan ' + fmtDate(m.deadline) : '']));
+    row.appendChild(g); c.appendChild(row);
+    const act = el('div', 'actions');
+    const lab = el('label', 'applied-date'); lab.appendChild(document.createTextNode('Sökt '));
+    const di = document.createElement('input'); di.type = 'date'; di.value = a.date; di.max = today();
+    di.onchange = () => { if (di.value) { a.date = di.value; save(); render(); } };
+    lab.appendChild(di); act.appendChild(lab);
+    act.appendChild(openLink(Object.assign({ live: false, id: m.id, url: m.url }, {})));
+    if (m.applyUrl) act.appendChild(applyLink(m.applyUrl));
+    const un = el('button', 'ghost small', 'Ångra sökt'); un.onclick = () => undoApply(m.id);
+    act.appendChild(un);
+    c.appendChild(act);
+    return c;
+  }
+
+  // ---------- Vyer ----------
+  function buildTabs() {
+    const box = $('track-tabs'); box.textContent = '';
+    tracks().forEach((t) => {
+      const b = el('button', 'tab', t.name || t.id); b.setAttribute('role', 'tab'); b.id = 'tab-' + t.id;
+      b.onclick = () => setView(t.id);
+      box.appendChild(b);
+    });
+  }
+  function updateTabs() {
+    buildTabs();
+    const favCount = Object.values(store.fav).filter((f) => !store.applied[f.snap.id] && !core.isExpired(f.snap.deadline, today())).length;
+    const appCount = Object.keys(store.applied).length;
+    $('tab-fav').textContent = 'Intressanta' + (favCount ? ' (' + favCount + ')' : '');
+    $('tab-applied').textContent = 'Sökta jobb' + (appCount ? ' (' + appCount + ')' : '');
+    tracks().map((t) => t.id).concat(['fav', 'applied']).forEach((v) => { const b = $('tab-' + v); if (b) b.setAttribute('aria-selected', String(v === view)); });
+    const it = isTrack(view);
+    $('tab-fav').style.display = tracks().length || Object.keys(store.fav).length ? '' : 'none';
+    $('tab-applied').style.display = tracks().length || Object.keys(store.applied).length ? '' : 'none';
+    $('btn-search').style.display = it ? '' : 'none';
+    $('btn-settings').style.display = it ? '' : 'none';
+    $('subbar').style.display = it ? '' : 'none';
+    if (!it) $('settings').classList.remove('open');
+  }
+
+  function render() {
+    if (!isTrack(track) && tracks().length) track = tracks()[0].id;
+    if (!tracks().length && view !== 'fav' && view !== 'applied') view = 'welcome';
+    if (!isTrack(view) && view !== 'fav' && view !== 'applied' && view !== 'welcome') view = track;
+    if (view === 'welcome' && tracks().length) view = track;
+    updateTabs();
+    $('results').textContent = ''; $('foot').textContent = '';
+    if (view === 'welcome') renderWelcome();
+    else if (view === 'fav') renderFav();
+    else if (view === 'applied') renderApplied();
+    else renderTrack();
+  }
+
+  function renderWelcome() {
+    const box = $('results');
+    const d = el('div', 'card'); d.id = 'welcome';
+    d.appendChild(el('p', 'title', 'Välkommen till Jobbmatchning'));
+    d.appendChild(el('p', '', 'Börja med att skapa dina spår, det vill säga vilka jobb och orter appen ska söka efter i Platsbanken.'));
+    const list = [
+      ['Skapa spår med AI', 'Utifrån ditt CV, med en AI-chatt du väljer själv. Rekommenderas.', () => openAiPanel(), 'primary'],
+      ['Importera spår', 'Om du har en text från en AI-chatt eller från någon annan.', () => openImporter(''), 'ghost'],
+      ['Skapa ett tomt spår', 'Om du vill fylla i allt själv.', () => newTrackFlow(), 'ghost'],
+      ['Importera säkerhetskopia', 'Om du har använt appen förut, på en annan dator eller i en annan webbläsare.', () => $('file-in').click(), 'ghost']
+    ];
+    list.forEach(([label, desc, fn, cls]) => {
+      const row = el('div', 'actions');
+      const b = el('button', cls + ' small', label); b.onclick = fn; row.appendChild(b);
+      row.appendChild(el('span', 'meta', desc)); d.appendChild(row);
+    });
+    box.appendChild(d);
+  }
+  function newTrackFlow() {
+    if ($('settings').classList.contains('open')) applySettings();
+    const name = prompt('Vad ska det nya spåret heta?'); if (!name) return;
+    const id = core.slug(name, tracks().map((x) => x.id));
+    const t = core.newTrack({ id, name }); t.base = core.stripBase(t);
+    tracks().push(t); track = id; view = id; save(); render(); renderSettings(); $('settings').classList.add('open');
+  }
+
+  function byDeadline(a, b) {
+    const x = a.deadline ? String(a.deadline).slice(0, 10) : '9999-99-99';
+    const y = b.deadline ? String(b.deadline).slice(0, 10) : '9999-99-99';
+    return x.localeCompare(y);
+  }
+
+  // Knapparna Sista ansökningsdag och Poäng. key är favSort (Intressanta) eller trackSort (alla spår).
+  function sortBar(idPrefix, key, mode) {
+    const bar = el('div', 'bar'); const tabs = el('div', 'tabs small'); tabs.setAttribute('role', 'tablist');
+    [['deadline', 'Sista ansökningsdag'], ['score', 'Poäng']].forEach(([k, label]) => {
+      const b = el('button', 'tab', label); b.id = idPrefix + k; b.setAttribute('aria-selected', String(mode === k));
+      b.onclick = () => { store.prefs[key] = k; save(); render(); };
+      tabs.appendChild(b);
+    });
+    bar.appendChild(el('span', 'meta', 'Sortera efter:')); bar.appendChild(tabs);
+    return bar;
+  }
+
+  function renderFav() {
+    const t = today(); const box = $('results');
+    if (!store.prefs) store.prefs = {};
+    const mode = store.prefs.favSort === 'score' ? 'score' : 'deadline';
+    const list = core.sortFav(Object.values(store.fav).filter((f) => !store.applied[f.snap.id] && !core.isExpired(f.snap.deadline, t))
+      .map(favModel), mode);
+    if (list.length > 1) box.appendChild(sortBar('fav-sort-', 'favSort', mode));
+    if (!list.length) box.appendChild(el('div', 'empty', 'Inga stjärnmärkta annonser. Tryck på ☆ Intressant på en annons du vill spara.'));
+    list.forEach((m) => box.appendChild(card(m, 'fav')));
+    $('foot').appendChild(el('span', '', list.length + ' intressanta, sorterade efter ' + (mode === 'score' ? 'poäng, högst först' : 'sista ansökningsdag, närmast först') + '. Passerade ligger under Gamla.'));
+  }
+
+  function goalBox() {
+    const month = today().slice(0, 7);
+    const stats = core.goalStats(store.applied, store.settings, month);
+    if (!stats.length) return null;
+    const name = new Date(month + '-15T12:00:00').toLocaleDateString('sv-SE', { month: 'long', year: 'numeric' });
+    const d = el('div', 'goal');
+    d.appendChild(el('div', '', 'Mål för ' + name + ':'));
+    stats.forEach((s) => {
+      const r = el('div');
+      r.appendChild(document.createTextNode(s.name + ': '));
+      r.appendChild(el('span', s.count >= s.goal ? 'ok' : 'no', s.count + ' av ' + s.goal + ' sökta'));
+      d.appendChild(r);
+    });
+    return d;
+  }
+
+  function renderApplied() {
+    const box = $('results'); const rows = core.appliedRows(store.applied);
+    const gb = goalBox(); if (gb) box.appendChild(gb);
+    if (!rows.length) box.appendChild(el('div', 'empty', 'Inga sökta jobb än. Tryck på Markera som sökt på en annons när du har sökt den.'));
+    rows.forEach((a) => box.appendChild(appliedCard(a)));
+    const foot = $('foot');
+    foot.appendChild(el('span', '', rows.length + ' sökta jobb, senaste ansökan överst.'));
+    foot.appendChild(el('span', 'spacer'));
+    const csv = el('button', 'primary small', 'Exportera CSV'); csv.onclick = exportCsv; csv.disabled = !rows.length;
+    const js = el('button', 'ghost small', 'Säkerhetskopia (JSON)'); js.onclick = exportData;
+    const im = el('button', 'ghost small', 'Importera'); im.onclick = () => $('file-in').click();
+    [csv, js, im].forEach((b) => foot.appendChild(b));
+  }
+
+  function hiddenBox(list) {
+    const d = el('details', 'lic');
+    d.appendChild(el('summary', '', list.length + (list.length === 1 ? ' annons dold' : ' annonser dolda') + ' (körkort, fält eller sådant du vill undvika)'));
+    const ul = el('ul');
+    list.forEach((x) => {
+      const li = el('li');
+      const a = el('a', '', x.headline || '(utan rubrik)'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      li.appendChild(a);
+      li.appendChild(el('div', 'meta', [x.employer, x.municipality].filter(Boolean).join(' · ')));
+      if (x.reason) li.appendChild(el('div', 'why', '”' + x.reason + '”'));
+      ul.appendChild(li);
+    });
+    d.appendChild(ul);
+    return d;
+  }
+
+  function renderTrack() {
+    const box = $('results'); const foot = $('foot'); const t = today();
+    const tr = cur(); if (!tr) { box.appendChild(el('div', 'empty', 'Inga spår. Skapa ett under Inställningar.')); return; }
+    if (!sub[track]) sub[track] = 'new';
+    const r = results[track];
+    const min = Number(store.settings.minScore) || 0;
+    const live = r ? r.ads.filter((a) => !store.applied[a.id]).map(liveModel) : [];
+    const expired = (m) => core.isExpired(m.deadline, t);
+    const open = live.filter((m) => !expired(m));
+    const filteredCount = open.filter((m) => m.filtered).length;
+    const vis = open.filter((m) => showFiltered || !m.filtered);
+
+    const nw = vis.filter((m) => keepVisible.has(m.id) || (m.state !== 'sedd' && m.score >= min));
+    const lowCount = vis.filter((m) => m.state !== 'sedd' && !keepVisible.has(m.id) && m.score < min).length;
+    const seen = vis.filter((m) => m.state === 'sedd' && !keepVisible.has(m.id));
+    const liveOld = live.filter(expired);
+    const favOld = Object.values(store.fav).filter((f) => !store.applied[f.snap.id] && f.snap.track === track &&
+      core.isExpired(f.snap.deadline, t) && !liveOld.some((m) => m.id === f.snap.id)).map(favModel);
+    const old = liveOld.concat(favOld).sort((a, b) => -byDeadline(a, b));
+
+    $('sub-new').textContent = 'Nya och ändrade (' + nw.length + ')';
+    $('sub-seen').textContent = 'Sedda (' + seen.length + ')';
+    $('sub-old').textContent = 'Gamla (' + old.length + ')';
+    ['new', 'seen', 'old'].forEach((s) => $('sub-' + s).setAttribute('aria-selected', String(sub[track] === s)));
+
+    const cs = sub[track];
+    if (cs === 'new' && r && r.hidden && r.hidden.length) box.appendChild(hiddenBox(r.hidden));
+    if (!store.prefs) store.prefs = {};
+    const tmode = store.prefs.trackSort === 'deadline' ? 'deadline' : 'score';
+    // Poäng: ordningen från sökningen (poäng, sedan nyast). Sista ansökningsdag: närmast först, sedan poäng.
+    const srt = (l) => (tmode === 'deadline' ? core.sortFav(l, 'deadline') : l);
+    const list = cs === 'new' ? srt(nw) : cs === 'seen' ? srt(seen) : old;
+    if (cs !== 'old' && list.length > 1) box.appendChild(sortBar('track-sort-', 'trackSort', tmode));
+    if (!list.length) {
+      let msg = 'Inget att visa här.';
+      if (cs === 'new') msg = r ? (open.length ? 'Inga nya annonser över din poänggräns.' : 'Inga nya eller ändrade annonser sedan sist.') : 'Tryck på Sök nu för att hämta annonser.';
+      if (cs === 'seen') msg = 'Inga sedda annonser i den här sökningen.';
+      if (cs === 'old') msg = 'Inga annonser med passerad sista ansökningsdag.';
+      box.appendChild(el('div', 'empty', msg));
+      const when = store.lastSearch[track];
+      if (!r && when) setStatus('Senast sökt: ' + new Date(when).toLocaleString('sv-SE'));
+    }
+    list.forEach((m) => box.appendChild(card(m, cs)));
+
+    if (cs === 'new') {
+      foot.appendChild(el('span', '', nw.length + ' visas' + (lowCount ? ', ' + lowCount + ' dolda för låg poäng' : '') + '.'));
+    }
+    foot.appendChild(el('span', 'spacer'));
+    if (!tr.remoteSearch && filteredCount) {
+      const lab = el('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = showFiltered;
+      cb.onchange = () => { showFiltered = cb.checked; render(); };
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(' Visa dolda utanför spårets orter (' + filteredCount + ')'));
+      foot.appendChild(lab);
+    }
+    if (cs === 'new' && nw.length) {
+      const b = el('button', 'ghost small', 'Markera alla som sedda');
+      b.onclick = () => { nw.forEach((m) => { markSeen(m); keepVisible.delete(m.id); }); save(); render(); };
+      foot.appendChild(b);
+    }
+  }
+
+  // ---------- Sökning ----------
+  async function search() {
+    if (busy) return;
+    if ($('settings').classList.contains('open')) applySettings();
+    busy = true; $('btn-search').disabled = true; setError('');
+    keepVisible.clear();
+    setStatus('Söker …');
+    try {
+      const r = await core.runTrack(track, store.settings, (u, o) => fetch(u, o),
+        (d, n) => setStatus('Söker … ' + d + ' av ' + n));
+      results[track] = r;
+      for (const ad of r.ads) {
+        if (store.fav[ad.id]) core.fillSnap(store.fav[ad.id].snap, ad);
+        if (store.applied[ad.id]) core.fillSnap(store.applied[ad.id].snap, ad);
+        const f = store.fav[ad.id];
+        if (f) {
+          if (f.hash && f.hash !== ad.hash) { f.changed = true; f.snap = snap(Object.assign({}, ad, { track: f.snap.track })); }
+          else if (f.snap.track === ad.track) { f.snap.score = ad.score; } // poängen följer ändrade ord och vikter
+          f.hash = ad.hash;
+        }
+      }
+      const keep = {}; Object.keys(store.fav).forEach((k) => { keep[k] = 1; }); Object.keys(store.applied).forEach((k) => { keep[k] = 1; });
+      store.seen = core.pruneSeen(store.seen, Date.now(), 120, keep);
+      store.lastSearch[track] = Date.now(); save();
+      setStatus('Klart: ' + r.ads.length + ' annonser matchade (' + r.requests + ' sökningar).');
+      if (r.errors.length) setError('Några sökningar gav fel eller varningar:\n' + Array.from(new Set(r.errors)).slice(0, 4).join('\n\n'));
+    } catch (e) {
+      setStatus(''); setError('Sökningen misslyckades: ' + (e.message || e) +
+        '\nKontrollera internetanslutningen. Om felet kvarstår kan Platsbankens API ha ändrats.');
+    }
+    busy = false; $('btn-search').disabled = false; render();
+  }
+
+  // ---------- Inställningar ----------
+  function field(label, desc, key, rows) {
+    const f = el('div', 'field'); f.appendChild(el('label', '', label));
+    if (desc) f.appendChild(el('div', 'd', desc));
+    const ta = document.createElement('textarea'); ta.rows = rows || 5;
+    ta.value = cur()[key] || ''; ta.dataset.key = key; f.appendChild(ta);
+    return f;
+  }
+  function numField(label, desc, value, key, global) {
+    const f = el('div', 'field'); f.appendChild(el('label', '', label));
+    if (desc) f.appendChild(el('div', 'd', desc));
+    const i = document.createElement('input'); i.type = 'number'; i.min = 0; i.value = value;
+    if (global) i.dataset.global = key; else i.dataset.num = key;
+    f.appendChild(i); return f;
+  }
+  function textField(label, desc, value, attrs) {
+    const f = el('div', 'field'); f.appendChild(el('label', '', label));
+    if (desc) f.appendChild(el('div', 'd', desc));
+    const i = document.createElement('input'); i.type = 'text'; i.value = value || '';
+    Object.keys(attrs).forEach((k) => { i.dataset[k] = attrs[k]; });
+    f.appendChild(i); return f;
+  }
+  function selectField(label, desc, value, options, key) {
+    const f = el('div', 'field'); f.appendChild(el('label', '', label));
+    if (desc) f.appendChild(el('div', 'd', desc));
+    const sel = document.createElement('select'); sel.dataset.sel = key;
+    Object.keys(options).forEach((k) => { const o = el('option', '', options[k]); o.value = k; if (k === value) o.selected = true; sel.appendChild(o); });
+    f.appendChild(sel); return f;
+  }
+
+  const PRIO = { plus: 'Plusorter', reserv: 'Reservorter', minus: 'Minusorter' };
+  function placesWidget() {
+    const t = cur();
+    const wrap = el('div', 'field'); wrap.style.gridColumn = '1 / -1';
+    wrap.appendChild(el('label', '', 'Orter'));
+    wrap.appendChild(el('div', 'd', 'Kommun eller län. Plusorter söks utan avdrag, reservorter med avdrag. Minusorter döljs om de kommer med via distanssökningen.'));
+    const box = el('div', 'places'); box.id = 'places';
+    Object.keys(PRIO).forEach((prio) => {
+      const list = t.places.filter((p) => p.prio === prio);
+      const d = el('details', 'place-group'); if (list.length <= 8) d.open = true;
+      const sm = el('summary', '', PRIO[prio] + ' ');
+      const preview = list.slice(0, 4).map((p) => p.name).join(', ') + (list.length > 4 ? ' + ' + (list.length - 4) + ' till' : '');
+      sm.appendChild(el('span', 'sum', list.length ? '(' + list.length + '): ' + preview : '(inga)'));
+      d.appendChild(sm);
+      list.forEach((p) => {
+        const known = !!core.findPlace(p.name);
+        const ch = el('span', 'place' + (known ? '' : ' bad'), p.name + (known ? '' : ' (okänd ort)'));
+        const x = el('button', '', '✕'); x.title = 'Ta bort'; x.type = 'button';
+        x.onclick = () => { applySettings(); t.places = t.places.filter((q) => q !== p); save(); renderSettings(); };
+        ch.appendChild(x); d.appendChild(ch);
+      });
+      box.appendChild(d);
+    });
+    wrap.appendChild(box);
+    const row = el('div', 'row-inputs'); row.style.marginTop = '6px';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'Skriv en kommun eller ett län'; inp.setAttribute('list', 'place-list'); inp.id = 'place-add';
+    const dl = document.createElement('datalist'); dl.id = 'place-list';
+    core.KOMMUNER.forEach(([, n]) => { const o = document.createElement('option'); o.value = n; dl.appendChild(o); });
+    Object.values(core.LAN).forEach((n) => { const o = document.createElement('option'); o.value = n; dl.appendChild(o); });
+    const sel = document.createElement('select'); sel.id = 'place-prio';
+    Object.keys(PRIO).forEach((k) => { const o = el('option', '', PRIO[k].replace(/orter$/, 'ort')); o.value = k; sel.appendChild(o); });
+    const addB = el('button', 'ghost small', 'Lägg till'); addB.type = 'button';
+    addB.onclick = () => {
+      const f = core.findPlace(inp.value);
+      if (!f) { setError('Hittar ingen kommun eller inget län som heter "' + inp.value + '".'); return; }
+      setError(''); applySettings();
+      t.places = t.places.filter((p) => { const g = core.findPlace(p.name); return !(g && g.code === f.code && g.type === f.type); });
+      t.places.push({ name: f.name, prio: sel.value }); save(); renderSettings();
+    };
+    [inp, dl, sel, addB].forEach((x) => row.appendChild(x));
+    wrap.appendChild(row);
+    return wrap;
+  }
+
+  function renderSettings() {
+    const s = $('settings'); s.textContent = '';
+    const t = cur(); if (!t) return;
+    s.appendChild(el('h2', '', 'Inställningar: ' + t.name));
+    s.appendChild(el('p', 'hint', 'Ett ord eller en fras per rad. Lägg till :3 efter ett ord för att ge det högre vikt, till exempel statsbidrag:3. Ord matchar från ordets början, så "förvaltning" träffar även "förvaltningsledare".'));
+
+    s.appendChild(el('h3', '', 'Spåret'));
+    const g0 = el('div', 'grid');
+    g0.appendChild(textField('Namn', '', t.name, { tkey: 'name' }));
+    g0.appendChild(selectField('Typ', 'Spår utanför dagpendlingsavstånd och breddspår kan ha egna mål.', t.kind, core.KINDS, 'kind'));
+    g0.appendChild(numField('Mål: sökta jobb per månad i spåret', '0 = inget mål. Visas under Sökta jobb.', t.goal, 'goal'));
+    s.appendChild(g0);
+
+    s.appendChild(el('h3', '', 'Sökning'));
+    const g1 = el('div', 'grid');
+    g1.appendChild(field('Söker i Platsbanken efter', 'Sökord som skickas till Platsbanken.', 'apiTerms', 5));
+    g1.appendChild(field('Yrkesgrupper', 'Platsbankens yrkesgrupper, en per rad, till exempel Butikssäljare, dagligvaror. Hittar annonserna oavsett titel.', 'occupationGroups', 5));
+    g1.appendChild(placesWidget());
+    g1.appendChild(numField('Avdrag för reservort (poäng)', '', t.reservePenalty, 'reservePenalty'));
+    s.appendChild(g1);
+    const cbWrap = el('label'); cbWrap.style.cssText = 'display:inline-flex;gap:6px;align-items:center;margin-top:8px';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!t.remoteSearch; cb.dataset.remote = '1';
+    cbWrap.appendChild(cb); cbWrap.appendChild(document.createTextNode(' Sök även distansjobb i hela Sverige'));
+    s.appendChild(cbWrap);
+
+    s.appendChild(el('h3', '', 'Poäng'));
+    const g2 = el('div', 'grid');
+    g2.appendChild(field('Sökord som ger plus', 'Tre poäng i rubriken, en i texten.', 'positive', 8));
+    g2.appendChild(field('Sökord som drar ned', 'Dras av på samma sätt.', 'negative', 8));
+    g2.appendChild(numField('Pluspoäng för helt distans', 'Distans ger bara plus, aldrig minus.', t.remoteBonusFull, 'remoteBonusFull'));
+    g2.appendChild(numField('Pluspoäng för delvis distans', 'Hybridarbete eller distans några dagar i veckan.', t.remoteBonusPartial, 'remoteBonusPartial'));
+    s.appendChild(g2);
+
+    s.appendChild(el('h3', '', 'Visa inte'));
+    const g3 = el('div', 'grid');
+    g3.appendChild(field('Dölj annonser vars rubrik eller arbetsgivare innehåller', '', 'hide', 4));
+    g3.appendChild(field('Undvik helt (söker i annonstexten)', 'Till exempel tunga lyft eller nattarbete. Annonserna syns i rutan med dolda annonser.', 'avoid', 4));
+    g3.appendChild(field('Anställningsformer att dölja', 'Platsbankens fält, till exempel Behovsanställning.', 'employmentExclude', 3));
+    g3.appendChild(selectField('Varaktighet', 'Platsbankens fält. Annonser utan uppgift visas.', t.minDuration, core.DURATIONS, 'minDuration'));
+    g3.appendChild(numField('Lägsta omfattning (%)', 'Platsbankens fält. 0 = alla.', t.minScope, 'minScope'));
+    g3.appendChild(field('Uteslut yrkesområden', 'Platsbankens yrkesområde, ett per rad, till exempel Data/IT. Visas inte alls.', 'excludeFields', 3));
+    const of = el('div', 'field'); of.appendChild(el('label', '', 'Arbetsgivarens organisationsform'));
+    of.appendChild(el('div', 'd', 'Enligt organisationsnumret i Platsbanken. Inget valt = alla. Annonser utan organisationsnummer avgörs av namnet nedan.'));
+    const chosen = core.parseLines(t.orgForms);
+    Object.keys(core.ORGFORMS).forEach((k) => {
+      const lab = el('label'); lab.style.cssText = 'display:block;font-weight:400;cursor:pointer';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.dataset.org = k; cb.checked = chosen.includes(k);
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + core.ORGFORMS[k])); of.appendChild(lab);
+    });
+    g3.appendChild(of);
+    g3.appendChild(field('… eller arbetsgivarens namn innehåller', 'Komplement: annonsen visas också om namnet innehåller något av orden. Tomt = bara organisationsformen avgör.', 'employerMust', 4));
+    g3.appendChild(field('Arbetsgivare med något av dessa ord visas inte', '', 'employerExclude', 4));
+    const others = { '': 'Inget' }; tracks().filter((x) => x.id !== t.id).forEach((x) => { others[x.id] = x.name; });
+    g3.appendChild(selectField('Visa inte arbetsgivare som hör till spåret', 'Till exempel att Admin-jobb inte visar ideella arbetsgivare.', t.excludeEmployersOfTrack, others, 'excludeEmployersOfTrack'));
+    s.appendChild(g3);
+
+    s.appendChild(el('h3', '', 'Gäller alla spår'));
+    const g4 = el('div', 'grid');
+    g4.appendChild(textField('Körkort', 'Dina behörigheter, till exempel B eller B, BE. Tomt = inget körkort.', store.settings.profile.license, { pkey: 'license' }));
+    const carF = el('div', 'field'); carF.appendChild(el('label', '', 'Egen bil'));
+    const carL = el('label'); const car = document.createElement('input'); car.type = 'checkbox'; car.checked = !!store.settings.profile.ownCar; car.dataset.car = '1';
+    carL.appendChild(car); carL.appendChild(document.createTextNode(' Jag har tillgång till egen bil')); carF.appendChild(carL); g4.appendChild(carF);
+    g4.appendChild(numField('Lägsta poäng som visas', 'Annonser under gränsen döljs.', store.settings.minScore, 'minScore', true));
+    g4.appendChild(numField('Antal sidor per sökning (100 annonser per sida)', '', store.settings.maxPages, 'maxPages', true));
+    s.appendChild(g4);
+
+    const btns = el('div', 'btns');
+    const sv = el('button', 'primary', 'Spara'); sv.onclick = () => { applySettings(); $('settings').classList.remove('open'); render(); };
+    const ex = el('button', 'ghost', 'Exportera säkerhetskopia'); ex.onclick = exportData;
+    const imp = el('button', 'ghost', 'Importera'); imp.onclick = () => $('file-in').click();
+    const def = t.base;
+    const rs = el('button', 'ghost', 'Återställ standard för detta spår');
+    rs.title = 'Återgår till hur spåret såg ut vid senaste import (för standardspåren: standardorden).';
+    rs.onclick = () => {
+      if (confirm('Återställa ord, orter och inställningar för detta spår till senaste import?')) {
+        const i = tracks().indexOf(t); tracks()[i] = core.newTrack(Object.assign(core.clone(def), { id: t.id, base: core.clone(def) }));
+        save(); renderSettings(); render();
+      }
+    };
+    const nw = el('button', 'ghost', 'Nytt spår');
+    nw.onclick = () => newTrackFlow();
+    const cp = el('button', 'ghost', 'Kopiera ord från spår …');
+    cp.onclick = () => {
+      const list = tracks().filter((x) => x.id !== t.id);
+      const pick = prompt('Kopiera söktermer, yrkesgrupper, plus-, minus- och dölj-ord från vilket spår?\n' + list.map((x, i) => (i + 1) + '. ' + x.name).join('\n'));
+      const src = list[Number(pick) - 1]; if (!src) return;
+      ['apiTerms', 'occupationGroups', 'positive', 'negative', 'hide', 'avoid'].forEach((k) => { t[k] = src[k]; });
+      save(); renderSettings();
+    };
+    const del = el('button', 'ghost', 'Ta bort spåret');
+    del.onclick = () => {
+      if (!confirm('Ta bort spåret ' + t.name + '? Stjärnmärkta och sökta annonser påverkas inte.')) return;
+      store.settings.tracks = tracks().filter((x) => x !== t); track = tracks().length ? tracks()[0].id : ''; view = track || 'welcome'; save();
+      $('settings').classList.remove('open'); render();
+    };
+    const cl = el('button', 'ghost', 'Glöm sedda annonser');
+    cl.onclick = () => { if (confirm('Alla annonser visas som nya vid nästa sökning. Stjärnmärkta och sökta annonser påverkas inte. Fortsätta?')) { store.seen = {}; save(); results = {}; render(); } };
+    const it = el('button', 'ghost', 'Importera spår'); it.onclick = () => openImporter('');
+    const et = el('button', 'ghost', 'Kopiera mina spår som text'); et.onclick = exportTracksText;
+    [sv, it, et, ex, imp].concat(def ? [rs] : []).concat([nw, cp, del, cl]).forEach((b) => btns.appendChild(b));
+    s.appendChild(btns);
+  }
+
+  function applySettings() {
+    const s = $('settings'); const t = cur(); if (!t || !s.querySelector('h2')) return;
+    s.querySelectorAll('textarea').forEach((ta) => { t[ta.dataset.key] = ta.value; });
+    s.querySelectorAll('input[type=number]').forEach((i) => {
+      const v = Number(i.value) || 0;
+      if (i.dataset.global) store.settings[i.dataset.global] = v; else if (i.dataset.num) t[i.dataset.num] = v;
+    });
+    s.querySelectorAll('input[data-tkey]').forEach((i) => { if (i.value.trim()) t[i.dataset.tkey] = i.value.trim(); });
+    s.querySelectorAll('input[data-pkey]').forEach((i) => { store.settings.profile[i.dataset.pkey] = i.value.trim(); });
+    s.querySelectorAll('select[data-sel]').forEach((sel) => { t[sel.dataset.sel] = sel.value; });
+    const cb = s.querySelector('input[data-remote]'); if (cb) t.remoteSearch = cb.checked;
+    if (s.querySelector('input[data-org]')) t.orgForms = [...s.querySelectorAll('input[data-org]')].filter((x) => x.checked).map((x) => x.dataset.org).join('\n');
+    const car = s.querySelector('input[data-car]'); if (car) store.settings.profile.ownCar = car.checked;
+    save(); buildTabs();
+  }
+
+  // ---------- Bedöm en annons med AI ----------
+  async function openMatchPanel(m) {
+    if ($('settings').classList.contains('open')) { applySettings(); $('settings').classList.remove('open'); }
+    $('importer').classList.remove('open');
+    const box = $('aipanel'); box.textContent = ''; box.classList.add('open');
+    box.appendChild(el('h2', '', 'Bedöm annonsen med AI'));
+    box.appendChild(el('p', 'hint', m.headline + (m.employer ? ' · ' + m.employer : '')));
+    const st = el('p', 'meta', 'Hämtar annonstexten från Platsbanken …'); box.appendChild(st);
+    box.scrollIntoView({ block: 'start' });
+    let info;
+    try {
+      const r = await fetch(core.AD_API + encodeURIComponent(m.id), { headers: { Accept: 'application/json' }, credentials: 'omit' });
+      if (!r.ok) throw new Error('Platsbanken svarade ' + r.status);
+      const hit = await r.json();
+      if (!hit || hit.removed) throw new Error('annonsen är borttagen');
+      const ad = core.normalize(hit, store.settings.profile);
+      info = core.matchInfo(Object.assign({}, ad, { req: (ad.reqs || {}).req, mer: (ad.reqs || {}).mer, applyUrl: ad.applyUrl || m.applyUrl }));
+      st.textContent = 'Annonstexten är hämtad.';
+    } catch (e) {
+      info = core.matchInfo(Object.assign({}, m, { text: null }));
+      st.textContent = 'Annonstexten kunde inte hämtas (' + (e.message || e) + '). Prompten bygger på det appen har sparat.';
+    }
+    info.prefs = core.matchPrefs(core.trackById(store.settings, m.track), store.settings.profile, m);
+    const text = core.buildMatchPrompt(info);
+    box.appendChild(el('p', 'hint', 'Klistra in prompten i en AI-chatt som känner till ditt CV. Annars ber AI:n dig klistra in CV:t. Har du en AI-session som redan känner till ditt CV räcker den korta versionen: sessionen hämtar annonsen själv.'));
+    const ta = document.createElement('textarea'); ta.id = 'match-prompt'; ta.readOnly = true; ta.value = text; box.appendChild(ta);
+    const btns = el('div', 'btns');
+    const cp = el('button', 'primary', 'Kopiera prompten'); cp.id = 'match-copy';
+    cp.onclick = () => {
+      ta.focus(); ta.select();
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => setStatus('Prompten är kopierad.'), () => setStatus('Markera texten och kopiera den.')); }
+      catch (e) { /* markera och kopiera själv */ }
+    };
+    const short = core.buildShortMatch(info);
+    const cs = el('button', 'ghost', 'Kopiera kort version (för CV-sessionen)'); cs.id = 'match-copy-short';
+    cs.title = 'Annonsens id och dina önskemål. CV-sessionen hämtar annonsen själv och följer sina egna instruktioner (CLAUDE.md).';
+    cs.onclick = () => {
+      ta.value = short; ta.focus(); ta.select();
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(short).then(() => setStatus('Den korta versionen är kopierad. Klistra in den i CV-sessionen.'), () => setStatus('Markera texten och kopiera den.')); }
+      catch (e) { /* markera och kopiera själv */ }
+    };
+    cp.addEventListener('click', () => { ta.value = text; ta.select(); });
+    const cl = el('button', 'ghost', 'Stäng'); cl.onclick = () => { box.classList.remove('open'); box.textContent = ''; };
+    [cp, cs, cl].forEach((b) => btns.appendChild(b)); box.appendChild(btns);
+  }
+
+  // ---------- Skapa spår med AI ----------
+  const AI_MODES = {
+    skapa: ['Skapa spår', 'Första gången: AI:n ställer frågor, läser ditt CV och föreslår spår.'],
+    lagg: ['Lägg till ett spår', 'Dina nuvarande spår följer med, så att AI:n inte behöver fråga om grunderna igen.'],
+    bredd: ['Föreslå breddspår', 'Jobb utanför dina vanliga yrken, till exempel butik eller restaurang.']
+  };
+  function openAiPanel() {
+    if ($('settings').classList.contains('open')) { applySettings(); $('settings').classList.remove('open'); }
+    $('importer').classList.remove('open');
+    const box = $('aipanel'); box.textContent = ''; box.classList.add('open');
+    box.appendChild(el('h2', '', 'Skapa spår med AI'));
+    box.appendChild(el('p', 'hint', 'Du använder en AI-chatt (till exempel Claude, ChatGPT eller Gemini) för att ta fram spår utifrån ditt CV. Appen själv använder ingen AI.'));
+    const w = el('div', 'warn'); w.id = 'ai-warning';
+    w.appendChild(el('strong', '', 'Innan du klistrar in ditt CV i en AI-chatt'));
+    w.appendChild(el('p', '', 'AI-tjänster, särskilt gratisversioner, kan spara det du skriver och använda det för att träna sina modeller. Gör därför så här:'));
+    const ol = el('ol');
+    ['Ta bort personuppgifter ur CV:t: namn, personnummer, adress, telefonnummer, e-post och länkar till sociala medier. AI:n behöver bara dina erfarenheter, din utbildning och dina kunskaper.',
+      'Ta bort uppgifter om andra personer, till exempel namn på referenser.',
+      'Kontrollera inställningarna i din AI-tjänst. De flesta har ett val för om dina samtal får användas för att förbättra modellen. Stäng av det om du kan.']
+      .forEach((x) => ol.appendChild(el('li', '', x)));
+    w.appendChild(ol);
+    w.appendChild(el('p', '', 'Appen själv skickar ingenting till någon AI. Den hämtar bara annonser från Platsbanken.'));
+    box.appendChild(w);
+    box.appendChild(el('h3', '', '1. Välj vad du vill göra'));
+    const modes = el('div', 'modes');
+    Object.keys(AI_MODES).forEach((k, i) => {
+      const lab = el('label'); const r = document.createElement('input'); r.type = 'radio'; r.name = 'ai-mode'; r.value = k; r.checked = i === 0;
+      lab.appendChild(r); lab.appendChild(document.createTextNode(' ' + AI_MODES[k][0])); modes.appendChild(lab);
+      modes.appendChild(el('div', 'd', AI_MODES[k][1]));
+    });
+    box.appendChild(modes);
+    box.appendChild(el('h3', '', '2. Kopiera prompten och klistra in den i AI-chatten'));
+    box.appendChild(el('p', 'hint', 'Klistra in ditt CV i samma meddelande eller när AI:n ber om det. AI:n ställer sedan en fråga i taget.'));
+    const ta = document.createElement('textarea'); ta.id = 'ai-prompt'; ta.readOnly = true; ta.style.display = 'none';
+    const cp = el('button', 'primary', 'Kopiera prompten'); cp.id = 'ai-copy';
+    cp.onclick = () => {
+      if ($('settings').classList.contains('open')) applySettings();
+      const mode = (box.querySelector('input[name=ai-mode]:checked') || {}).value || 'skapa';
+      const text = core.buildPrompt(mode, store.settings);
+      ta.value = text; ta.style.display = ''; ta.focus(); ta.select();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => setStatus('Prompten är kopierad. Klistra in den i AI-chatten.'), () => setStatus('Markera texten i rutan och kopiera den.'));
+      } catch (e) { /* markera och kopiera själv */ }
+    };
+    box.appendChild(cp); box.appendChild(ta);
+    box.appendChild(el('h3', '', '3. Klistra in AI:ns svar i appen'));
+    const btns = el('div', 'btns');
+    const pa = el('button', 'primary', 'Klistra in svaret'); pa.id = 'ai-paste';
+    pa.onclick = () => { box.classList.remove('open'); openImporter('', 'Klistra in hela svaret från AI-chatten och tryck på Förhandsgranska. Inget ändras förrän du trycker på Genomför.'); };
+    const cl = el('button', 'ghost', 'Stäng'); cl.onclick = () => { box.classList.remove('open'); box.textContent = ''; };
+    [pa, cl].forEach((b) => btns.appendChild(b)); box.appendChild(btns);
+  }
+
+  // ---------- Import och export av spår ----------
+  const MODES = { plus: 'Nya plus mina ändringar', bara: 'Bara de nya', behall: 'Behåll som det är' };
+  let importState = null;
+  function openImporter(text, note) {
+    if ($('settings').classList.contains('open')) { applySettings(); $('settings').classList.remove('open'); }
+    $('aipanel').classList.remove('open');
+    const box = $('importer'); box.textContent = ''; box.classList.add('open'); importState = null;
+    box.appendChild(el('h2', '', 'Importera spår'));
+    box.appendChild(el('p', 'hint', note || 'Klistra in texten från AI-chatten (eller en export från appen) och tryck på Förhandsgranska. Inget ändras förrän du trycker på Genomför.'));
+    const ta = document.createElement('textarea'); ta.id = 'import-text'; ta.value = text || ''; box.appendChild(ta);
+    const btns = el('div', 'btns');
+    const pv = el('button', 'primary', 'Förhandsgranska'); pv.id = 'import-preview'; pv.onclick = () => previewImport(ta.value);
+    const cl = el('button', 'ghost', 'Stäng'); cl.onclick = () => { box.classList.remove('open'); box.textContent = ''; };
+    [pv, cl].forEach((b) => btns.appendChild(b)); box.appendChild(btns);
+    const out = el('div'); out.id = 'import-result'; box.appendChild(out);
+    box.scrollIntoView({ block: 'start' });
+  }
+  function previewImport(text) {
+    const out = $('import-result'); out.textContent = '';
+    const parsed = core.parseImport(text);
+    if (parsed.errors.length) {
+      out.appendChild(el('h3', '', 'Texten kan inte importeras'));
+      const ul = el('ul', 'imp-errors'); parsed.errors.forEach((e) => ul.appendChild(el('li', '', e))); out.appendChild(ul);
+      return;
+    }
+    const plan = core.planImport(store.settings, parsed);
+    importState = { parsed, plan, choices: {}, profile: !!parsed.profile };
+    if (parsed.warnings.length) {
+      const ul = el('ul', 'imp-warn'); parsed.warnings.forEach((e) => ul.appendChild(el('li', '', e))); out.appendChild(ul);
+    }
+    if (parsed.profile) {
+      const pr = store.settings.profile;
+      const lab = el('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true; cb.id = 'import-profile';
+      cb.onchange = () => { importState.profile = cb.checked; };
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(' Uppdatera körkort och bil: körkort "' + (parsed.profile.license || 'inget') + '" (nu "' + (pr.license || 'inget') + '"), egen bil ' +
+        (parsed.profile.ownCar ? 'ja' : 'nej') + ' (nu ' + (pr.ownCar ? 'ja' : 'nej') + ')'));
+      out.appendChild(lab);
+    }
+    const add = parsed.mode === 'tillagg';
+    if (add) out.appendChild(el('p', 'hint', 'Läget tillägg: orden läggs till i spåren. Inget tas bort och inget annat ändras.'));
+    if (add && !plan.some((p) => p.existing)) { out.appendChild(el('ul', 'imp-errors')).appendChild(el('li', '', 'Inget av spåren finns i appen. Kontrollera spårets id och namn.')); return; }
+    plan.forEach((p) => {
+      const d = el('div', 'imp-track'); d.dataset.key = p.key;
+      if (add) {
+        d.appendChild(el('h4', '', p.existing ? 'Tillägg till spåret: ' + p.existing.name : 'Spåret finns inte och hoppas över: ' + p.incoming.name));
+        if (p.existing) {
+          const ul = el('ul'); const diff = core.diffTrack(p.existing, core.addToTrack(p.existing, p.incoming));
+          if (!diff.length) ul.appendChild(el('li', '', 'Inga ändringar. Orden finns redan.'));
+          diff.forEach((x) => ul.appendChild(el('li', x.op === '+' ? 'add' : x.op === '−' ? 'del' : 'chg', x.op + ' ' + x.label + ': ' + x.text)));
+          d.appendChild(ul);
+        }
+        out.appendChild(d); return;
+      }
+      d.appendChild(el('h4', '', p.existing ? 'Uppdaterar befintligt spår: ' + p.existing.name : 'Nytt spår: ' + p.incoming.name));
+      const list = el('div');
+      const draw = () => {
+        list.textContent = '';
+        const mode = importState.choices[p.key] || 'plus';
+        const res = core.mergeTrack(p.existing, p.incoming, p.existing ? mode : 'bara');
+        // För nya spår visas innehållet, inte ändringar från ett tomt spår.
+        const diff = p.existing ? core.diffTrack(p.existing, res.track)
+          : core.diffTrack(core.newTrack({ hide: '', name: res.track.name }), res.track)
+            .map((x) => (x.op === '~' ? { op: '+', label: x.label, text: x.text.split(' → ').pop() } : x));
+        const ul = el('ul');
+        if (!diff.length) ul.appendChild(el('li', '', 'Inga ändringar.'));
+        diff.forEach((x) => ul.appendChild(el('li', x.op === '+' ? 'add' : x.op === '−' ? 'del' : 'chg', x.op + ' ' + x.label + ': ' + x.text)));
+        list.appendChild(ul);
+        if (res.kept.length) {
+          const k = el('div', 'kept'); k.appendChild(el('strong', '', 'Dina ändringar som behålls: '));
+          k.appendChild(document.createTextNode(res.kept.join(' · '))); list.appendChild(k);
+        }
+      };
+      if (p.existing) {
+        const sel = document.createElement('select'); sel.className = 'import-mode';
+        Object.keys(MODES).forEach((k) => { const o = el('option', '', MODES[k]); o.value = k; sel.appendChild(o); });
+        sel.onchange = () => { importState.choices[p.key] = sel.value; draw(); };
+        d.appendChild(sel);
+      }
+      d.appendChild(list); draw(); out.appendChild(d);
+    });
+    const go = el('button', 'primary', 'Genomför'); go.id = 'import-apply'; go.style.marginTop = '12px';
+    go.onclick = () => {
+      store.settings = core.applyImport(store.settings, importState.parsed, importState.choices, importState.profile);
+      results = {}; save();
+      $('importer').classList.remove('open'); $('importer').textContent = '';
+      const n = add ? plan.filter((p) => p.existing).length : plan.length;
+      render(); setStatus((add ? 'Orden är tillagda i ' : 'Importen är klar: ') + n + ' spår. Tryck på Sök nu i ett spår för att hämta annonser.');
+    };
+    out.appendChild(go);
+  }
+  function exportTracksText() {
+    if ($('settings').classList.contains('open')) applySettings();
+    const text = JSON.stringify(core.exportTracks(store.settings), null, 2);
+    openImporter(text, 'Dina spår som text. Den är kopierad om webbläsaren tillåter det, annars markerar du allt och kopierar. Du kan också ändra texten här och trycka på Förhandsgranska.');
+    const ta = $('import-text'); ta.focus(); ta.select();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => setStatus('Spåren är kopierade som text.'), () => setStatus('Markera texten och kopiera den.'));
+    } catch (e) { /* markera och kopiera själv */ }
+  }
+
+  function download(name, mime, content) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function exportData() {
+    if ($('settings').classList.contains('open')) applySettings();
+    const d = new Date(); const hhmm = String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+    download('jobbmatchning2-v' + core.VERSION + '-' + today() + '-' + hhmm + '.json', 'application/json',
+      JSON.stringify({ app: 'Jobbmatchning', version: core.VERSION, exported: d.toISOString(),
+        settings: store.settings, seen: store.seen, fav: store.fav, applied: store.applied }, null, 2));
+  }
+  function exportCsv() {
+    download('sokta-jobb-' + today() + '.csv', 'text/csv;charset=utf-8', core.appliedCsv(store.applied));
+  }
+  function importData(ev) {
+    const f = ev.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const o = JSON.parse(rd.result);
+        if (o.settings) store.settings = core.loadSettings(o.settings);
+        if (o.seen) store.seen = o.seen;
+        if (o.fav) store.fav = o.fav;
+        if (o.applied) store.applied = o.applied;
+        results = {};
+        save(); if ($('settings').classList.contains('open')) renderSettings(); render(); setStatus('Importen lyckades.');
+      } catch (e) { setError('Filen kunde inte läsas som en exportfil från den här appen.'); }
+      ev.target.value = '';
+    };
+    rd.readAsText(f);
+  }
+
+  function setView(v) {
+    if ($('settings').classList.contains('open')) applySettings();
+    view = v; if (isTrack(v)) track = v;
+    setError(''); setStatus('');
+    if ($('settings').classList.contains('open')) renderSettings();
+    render();
+  }
+
+  $('tab-fav').onclick = () => setView('fav');
+  $('tab-applied').onclick = () => setView('applied');
+  ['new', 'seen', 'old'].forEach((s) => { $('sub-' + s).onclick = () => { sub[track] = s; render(); }; });
+  $('btn-search').onclick = search;
+  $('btn-ai').onclick = openAiPanel;
+  $('file-in').onchange = importData;
+  $('btn-settings').onclick = () => {
+    const s = $('settings');
+    if (s.classList.contains('open')) { applySettings(); s.classList.remove('open'); render(); }
+    else { renderSettings(); s.classList.add('open'); }
+  };
+
+  save();
+  render();
+})();
+</script>
+</body>
+</html>
